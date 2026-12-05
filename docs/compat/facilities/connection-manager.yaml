@@ -24,14 +24,17 @@ summary: >
   real-VMS capture (integration note E30, resolved): the coordinator assigns a
   round-robin, monotonically-advancing CSV slot (NOT sysid&0x3ff), sent per
   member in a cat-0x01 op-0x05 membership record; the joiner ADOPTS its own
-  assigned CSID, never self-derives. What is STILL NOT verified: (a) a real-VAX
-  mixed cluster — OVMX joining or admitting a genuine OpenVMS node
-  (connection-manager$real-vax-join, absent — this proof is OVMX^n only); (b)
+   assigned CSID, never self-derives. What is STILL NOT verified: (a) oracle
+   byte-gates for a real-VAX mixed cluster — OVMX joining, being joined by, or
+   readmitting a genuine OpenVMS node is now lab-proven (see
+   connection-manager$real-vax-join; vms-af4-readmit-20261001; post-merge
+   proof #2034 at V0.7-15), but functionally only: no byte-gate, and the row
+   stays implemented, not verified; (b)
   the cross-node DLM (the cluster-dlm rows stay implemented until vms-1ee's
   multi-node /dev/vms proof lands); (c) quorum on a joiner (it counts members
   but has not yet learned peer VOTES via op-01 PARAMS). Every row below says
   which it is.
-last_reviewed: 2026-09-10
+last_reviewed: 2026-12-05
 items:
   - id: connection-manager$club-csb-model
     kind: feature
@@ -89,10 +92,18 @@ items:
       (join_cm_take_held reads the executive record + suppresses a second connect),
       wire-confirmed on a transmit-capturing rig (vms-175/#1217): its own capture
       sees self-TX (connect_req_from_self=4) yet vaxcluster_connect_req_from_self=0
-      is a REAL zero. NOT verified: no oracle byte-gate and no real-VAX rejoin
-      (own-lab OVMX<->OVMX only). Joining a REAL VAX to MEMBER stays
-      lab-deferred (connection-manager$real-vax-join, absent) and still needs E31
-      (the VMS$VAXcluster connect-data identity) so a real VAX does not REJECT it.
+      is a REAL zero. REJOIN against a REAL VAX is now lab-proven: a real V7.3
+      founder readmitted a SIGKILLed+rebooted OVMX member (same identity) 12/12
+      arms with 0 bugchecks (tests/lab/captures/vms-af4-readmit-20261001,
+      2026-10-01; stall matrix 24/24). Joining a REAL VAX to MEMBER is proven by
+      the connection-manager$real-vax-join row (counted-member + CN=3 evidence,
+      re-proved at V0.7-15 by post-merge proof #2034: c-first-legacy 50/50 +
+      page-order-throttled4 30/30 CN=3 against a real VAXC, 0 bugchecks 0
+      hangs). NOT verified, kept honest: no oracle byte-gate on the rejoin/join
+      wire (functional/console/SHOW-CLUSTER proof only), and the rejoin proofs
+      predate the November cluster-lane merges (#2015/#2017/#2019/#2023/#2029)
+      -- a rejoin fire on current main (RIG_MODE=rejoin + af4 rig/kr.sh) is
+      scheduled at the next 0.8 checkpoint.
 
   - id: connection-manager$genesis
     kind: feature
@@ -193,8 +204,12 @@ items:
       The earlier latent barrier-stall was BENIGN for the shipped ops (all commit
       PRE-barrier — no V0.6-16 recall) and is now fixed. OPEN (vms-f7c): a joined
       member that LATER coordinates a transition still has op-0b steps consumed one
-      FSM short — latent, cannot arise on the 2-node rig. NOT claimed: a barrier run
-      against a real VAX coordinator (R5, lab-deferred).
+      FSM short — latent, cannot arise on the 2-node rig. A barrier run against a
+      REAL VAX coordinator is now captured: VAXC drives the step-5 re-registration
+      in tests/lab/captures/vms-8cb5-transition-discards-20261103, and the
+      visitor-gate proofs reach CN=3 with VAXC coordinating (c-first-legacy 50/50 +
+      page-order-throttled4 30/30, 0 bugchecks 0 hangs — post-merge proof #2034,
+      main 2ca718530 = V0.7-15). Still not an oracle byte-gate for the barrier wire.
 
   - id: connection-manager$reconnect
     kind: feature
@@ -292,9 +307,10 @@ items:
       A row DOES read MEMBER now, from real executive state: the symmetric-CN=2
       proof (connection-manager$membership) reaches MEMBER on two real /dev/vms
       executives, E30 resolved (the op-05 membership record + round-robin CSV
-      slot pinned on a real-VMS capture). Still only OVMX^n — no row has read
-      MEMBER against a genuine OpenVMS node (connection-manager$real-vax-join,
-      absent).
+      slot pinned on a real-VMS capture). No longer OVMX^n-only: the
+      connection-manager$real-vax-join row carries counted-member evidence
+      against a real V7.3 (its SHOW CLUSTER lists the OVMX node MEMBER; CN=3
+      re-proved at V0.7-15, post-merge proof #2034).
 
   - id: connection-manager$boot-join
     kind: feature
@@ -322,8 +338,9 @@ items:
       (connection-manager$genesis/$membership, R4-verified on real /dev/vms). What
       this row does not separately assert is the FULL STARTUP-distro-boot-to-MEMBER
       (the CN=2 proof loads the same executive via insmod + CLUSTER_START, the
-      light path), nor MEMBER against a real VAX (connection-manager$real-vax-join,
-      absent).
+      light path). MEMBER against a real VAX is asserted by the
+      connection-manager$real-vax-join row (counted-member + CN=3 evidence),
+      not by this boot path's own captures.
 
   - id: connection-manager$setcluevt
     kind: feature
@@ -350,7 +367,7 @@ items:
     authenticity: real
     vms: "A booted OVMX node is a counted member of a real VMScluster"
     evidence: src/kernel-core/vms_cnxman_coord_fsm.c
-    verified_against: "Lab, real OpenVMS VAX V7.3 under SIMH: tests/lab/captures/vms-ci6-evac-20261010 run16 (VAX2 SHOW CLUSTER lists OVMXE MEMBER; OVMXE masters EVAC$WORKLOAD per SDA on VAX1; quorum never lost; no bugcheck) and the 3-node CN=3 captures tests/lab/captures/vms-e18e-cn3-live-v072-20260926, vms-1ac-cn3-achieved-20260925 (OVMX x86 + OVMX VAX + real VAX V7.3); OVMX-first founding: tests/lab/captures/vms-d52c-ovmx-first-20261012 (labd52c run 3, CN=3)."
+    verified_against: "Lab, real OpenVMS VAX V7.3 under SIMH: tests/lab/captures/vms-ci6-evac-20261010 run16 (VAX2 SHOW CLUSTER lists OVMXE MEMBER; OVMXE masters EVAC$WORKLOAD per SDA on VAX1; quorum never lost; no bugcheck) and the 3-node CN=3 captures tests/lab/captures/vms-e18e-cn3-live-v072-20260926, vms-1ac-cn3-achieved-20260925 (OVMX x86 + OVMX VAX + real VAX V7.3); OVMX-first founding: tests/lab/captures/vms-d52c-ovmx-first-20261012 (labd52c run 3, CN=3); re-proved at V0.7-15: tests/lab/captures/vms-8cb5-postmerge-proof-20261104 (main 2ca718530: c-first-legacy 50/50 + page-order-throttled4 30/30 CN=3 against a real VAXC, 0 bugchecks 0 hangs); rejoin: tests/lab/captures/vms-af4-readmit-20261001 (a real V7.3 founder readmits a SIGKILLed+rebooted OVMX member 12/12, 0 bugchecks)."
     notes: >
       A booted OVMX node joins a real VAX V7.3 VMScluster as a counted member,
       holds and masters DLM locks for real VAX processes, and survives a real

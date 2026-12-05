@@ -111,7 +111,7 @@ only our forks target.
 
 ## Live status — generated
 
-> Reconciled from rd (source of truth) **as of 2026-11-05** by `tools/roadmap/reconcile.py`. Milestones are the `rel-*` labels; workstreams are the 1.0-gate epics rolled up over their child items. Re-derive any line from `rd show <id>` before acting on it.
+> Reconciled from rd (source of truth) **as of 2026-12-05** by `tools/roadmap/reconcile.py`. Milestones are the `rel-*` labels; workstreams are the 1.0-gate epics rolled up over their child items. Re-derive any line from `rd show <id>` before acting on it.
 
 ### Milestone ladder
 
@@ -132,10 +132,10 @@ only our forks target.
 |---|---|---|---|---:|---:|
 | Executive substrate | `vms-6b8` | 0.5 | in progress | 18/22 | 0 |
 | Command-surface parity | `vms-8ad` | continuous | in progress | 42/74 | 0 |
-| Self-hosting toolchain | `vms-678` | 0.5→0.9 | in progress | 37/64 | 4 |
+| Self-hosting toolchain | `vms-678` | 0.5→0.9 | in progress | 37/94 | 5 |
 | Cluster configuration | `vms-098` | 0.5→0.9 | in progress | 5/18 | 9 |
 | TCP/IP networking | `vms-67f` | 0.5→0.9 | in progress | 41/73 | 7 |
-| DECnet Phase IV | `vms-30e` | 0.9 | in progress | 72/113 | 3 |
+| DECnet Phase IV | `vms-30e` | 0.9 | in progress | 76/114 | 4 |
 | Kernel substrate | `vms-19e` | 0.5 | in progress | 7/9 | 0 |
 | VAX as a first-class platform | `vms-8e8` | 0.5→0.9 | in progress | 87/95 | 1 |
 

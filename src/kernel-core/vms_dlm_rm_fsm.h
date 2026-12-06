@@ -122,8 +122,12 @@
  *    this executive now masters the name. Two independent executive reads
  *    behind one statement ("the tree is held here"). Its directory hash comes
  *    from `ops->dir_hash` (the value a system in this cluster put on the wire
- *    and the engine LEARNED into the RSB); unknown means body[128:132] stays
- *    zero, never a minted hash (Rule 8).
+ *    and the engine LEARNED into the RSB); when the engine holds none, the
+ *    cell is DERIVED through vms_dlm_name_hash_proven -- the same
+ *    deterministic derivation every real node applies (ci6evac-021920: a zero
+ *    cell in an end bugchecked a real VAX V7.3) -- and an identity outside
+ *    the proven coverage is WITHHELD and counted (hash_ungrounded), never
+ *    sent as zero and never invented (Rule 8).
  * 5. A tree that cannot be adopted WHOLE is adopted NOT AT ALL:
  *    `ops->adopt_abort` releases exactly what this transaction installed, and
  *    nothing is answered or reported. A half-adopted tree served as master is
@@ -708,6 +712,8 @@ struct vms_dlm_rm {
 				     /* would not re-home: the tree STOPS     */
 	uint32_t ho_ends_sent;       /* op-0x13s really on the wire           */
 	uint32_t ho_ends_unsent;     /* ...owed and not sent                  */
+	uint32_t hash_ungrounded;    /* emissions withheld: a name with no     */
+				     /* grounded hash cell (rd vms-5b7b)      */
 	uint32_t ho_held_acked;      /* N's op-0x14 to us, answered 82/15     */
 	uint32_t ho_held_unacked;    /* ...an 82/15 owed and not staged       */
 	uint32_t ho_departed;        /* hand-overs dropped: N left            */

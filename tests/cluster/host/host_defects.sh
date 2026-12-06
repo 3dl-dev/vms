@@ -354,7 +354,8 @@ dlm-b4d-undirected-answers-you-fuzz
 dlm-departed-holder-locks-kept
 dlm-1e58-noqueue-not-read
 dlm-1e58-deny-record-not-written
-tt-oper-line-splices-write"
+tt-oper-line-splices-write
+dlm-end-hash-ungrounded"
 
 # ---------------------------------------------------------------------------
 # HOST_OWNED_UNITS (vms-181, 2026-09-13)
@@ -524,6 +525,22 @@ EOF
 the refusal is COUNTED (the anti-LARP tripwire)
 counted
 every attempt was refused, and counted
+EOF
+                      ;;
+        esac;;
+
+    dlm-end-hash-ungrounded)
+        case "$_f" in
+        facility)     echo "the directory-hash cell of an end-of-records / held announcement (vms_dlm_rm_fsm.h rule 4, as amended by rd vms-5b7b: derived through vms_dlm_name_hash_proven when the engine holds none, withheld and counted when the identity is outside the proven coverage, never zero on the wire)";;
+        targets)      echo "kernel-core/vms_dlm_rm_fsm.c";;
+        suites_red)   echo "test_dlm_remaster_arm";;
+        isolation)    echo "isolated";;
+        why)          echo "rm_frame_hash()'s vms_dlm_name_hash_proven() fallback is disabled, so a frame built for an identity the engine holds no hash for never gets a grounded cell: the withholding sites go silent (hash_ungrounded stays 0, the op-0x13/0x14 is not sent) and the routing path leaves the zero id cell -- exactly the wire shape of ci6evac-021920, in which a zero cell in an end-of-records bugchecked a real VAX V7.3 with LOCKMGRERR.";;
+        require_fail) hd_lines <<'EOF'
+the op-0x14 still goes out
+ONE frame goes out
+the op-0x13, to the new master
+nothing withheld: the identity is in coverage
 EOF
                       ;;
         esac;;
@@ -4182,6 +4199,14 @@ apply_edit() {
     dlm-hash-coverage-claims-too-much)
         # The mask literal is unique in the header.
         sed -i 's|#define VMS_DLM_HASH_LEN_PROVEN    0xdf7ffffeu|#define VMS_DLM_HASH_LEN_PROVEN    0xfffffffeu /* NEGCTL dlm-hash-coverage-claims-too-much */|' "$_file";;
+
+    dlm-end-hash-ungrounded)
+        # rm_frame_hash()'s proven fallback; its opening line is unique in
+        # the file. Disabling it reproduces ci6evac-021920's wire shape: no
+        # grounded cell is ever derived for an identity the engine holds none
+        # for -- the withholding sites go silent and the routing path leaves
+        # the zero id cell.
+        sed -i 's|if (vms_dlm_name_hash_proven(group, mode, (const uint8_t \*)nm,|if (0 \&\& vms_dlm_name_hash_proven(group, mode, (const uint8_t *)nm, /* NEGCTL dlm-end-hash-ungrounded */|' "$_file";;
 
     blk-port-op-not-stamped)
         sed -i 's|^\tif (op != 0u \&\&$|\tif (0 \&\& op != 0u \&\& /* NEGCTL blk-port-op-not-stamped */|' "$_file";;

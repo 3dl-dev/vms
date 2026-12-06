@@ -13,6 +13,44 @@
  */
 
 #include "vms_dlm_rm_fsm.h"
+#include "vms_dlm_hash.h"     /* the PROVEN name-hash derivation (rd vms-5b7b) */
+
+/*
+ * THE HASH CELL OF A FRAME THIS NODE EMITS IS NEVER AN UNGROUNDED ZERO.
+ *
+ * A real end-of-records (op-0x13) always carries the tree root's directory
+ * hash at body[128:132] -- the vms-083 reference ends f5571/f5572/f7341 all
+ * do, including the DIRECTORY NODE's own zero-holdings end (f5572) -- and
+ * every real op-0x14 held announcement carries it too (68 of 68). The
+ * cluster-lane fire ci6evac-20261206 (rd vms-5b7b) proved the negative the
+ * hard way: an OVMX end for names this executive does not hold went out with
+ * the hash cell ZERO -- vms_lock_dlm_dir_hash_of reads only what this node
+ * HOLDS -- and the real V7.3 new master, mid-way through its owed-end
+ * bookkeeping for the hand-over, bugchecked LOCKMGRERR ~20us after the
+ * second one. Zero is a shape no real frame ever carries.
+ *
+ * So the cell is: the value the engine HOLDS (ops->dir_hash), else the PROVEN
+ * derivation (vms_dlm_name_hash_proven -- the one entry point frame-building
+ * may use; tools/ci/cluster_dlm_hash_gate.sh enforces it), else NOTHING is
+ * sent and the withholding is counted (hash_ungrounded). Never extrapolated,
+ * never zero: outside the proven coverage an ungroundable frame stalls the
+ * tree honestly instead of crashing the peer.
+ */
+static int rm_frame_hash(struct vms_dlm_rm *f, const char *nm,
+			 uint32_t name_len, uint16_t group, uint8_t mode,
+			 uint32_t *out)
+{
+	uint32_t hash = 0u;
+
+	if (f->ops->dir_hash(f->ops->ctx, nm, name_len, group, mode, &hash)) {
+		*out = hash;
+		return 1;
+	}
+	if (vms_dlm_name_hash_proven(group, mode, (const uint8_t *)nm,
+				     name_len, out) == VMS_DLM_HASH_OK)
+		return 1;
+	return 0;
+}
 
 /* ==========================================================================
  * 0. Byte-wise zero. This TU calls no library and no seam primitive -- the
@@ -406,12 +444,18 @@ static int rm_held_body(struct vms_dlm_rm *f, const struct vms_dlm_rm_tree *t)
 
 	rm_bzero(&h, (uint32_t)sizeof(h));
 	h.id = t->id;
-	h.id.hash = 0u;
-	if (f->ops->dir_hash(f->ops->ctx, nm, t->id.name_len, t->id.group,
-			     t->id.mode, &hash)) {
-		h.id.hash = hash;
-		h.hash_known = 1u;
+	/* The cell is never an ungrounded zero (rd vms-5b7b): held, else
+	 * proven-derived, else withheld -- the real op-0x14 carries it in 68
+	 * of 68 frames. */
+	if (!rm_frame_hash(f, nm, t->id.name_len, t->id.group, t->id.mode,
+			   &hash)) {
+		f->hash_ungrounded++;
+		rm_say(f, "%DLM, an op-0x14 is owed but this name has no "
+			  "grounded hash cell: withheld (see counters)");
+		return -1;
 	}
+	h.id.hash = hash;
+	h.hash_known = 1u;
 	h.residue_fill = f->ops->residue_fill(f->ops->ctx);
 	if (vms_dlm_rm_held_build(&h, f->txframe, (uint32_t)sizeof(f->txframe),
 				  (uint32_t *)0) != VMS_CODEC_OK) {
@@ -657,12 +701,22 @@ static void rm_ho_pump(struct vms_dlm_rm *f, struct vms_dlm_ho_tree *h)
 
 	/* Nothing of ours left naming the old master: end-of-records (H2). */
 	rm_ident_to_name(&h->id, nm, (uint32_t)sizeof(nm));
-	known = f->ops->dir_hash(f->ops->ctx, nm, h->id.name_len, h->id.group,
-				 h->id.mode, &hash);
+	/* The hash cell is never an ungrounded zero (rd vms-5b7b): held, else
+	 * proven-derived, else withheld -- a zero-hash end bugchecked a real
+	 * V7.3 new master mid-hand-over (ci6evac-20261206). */
+	known = rm_frame_hash(f, nm, h->id.name_len, h->id.group, h->id.mode,
+			      &hash);
+	if (!known) {
+		f->hash_ungrounded++;
+		rm_say(f, "%DLM, an end-of-records is owed but this name has "
+			  "no grounded hash cell: withheld (see counters)");
+		rm_ho_free(h);
+		return;
+	}
 	{
 		struct vms_dlm_res_ident id = h->id;
 
-		id.hash = known ? hash : 0u;
+		id.hash = hash;
 		if (vms_dlm_rm_end_build(&id, known, f->txframe,
 					 (uint32_t)sizeof(f->txframe),
 					 (uint32_t *)0) != VMS_CODEC_OK) {
@@ -1037,8 +1091,16 @@ static void rm_rb_start(struct vms_dlm_rm *f, struct vms_dlm_rb_tree *t,
 		struct vms_dlm_res_ident id = t->id;
 		uint32_t hash = 0u;
 
-		if (f->ops->dir_hash(f->ops->ctx, nm, id.name_len, id.group,
-				     id.mode, &hash))
+		/* Derived on miss where the engine holds nothing (rd vms-5b7b):
+		 * the rebuild routing then reads the same grounded value the
+		 * frames carry. Ungroundable (outside the proven coverage)
+		 * keeps the pre-vms-5b7b behavior -- id.hash stays whatever
+		 * the armed tree carried and the directory read below
+		 * stumbles honestly -- no withholding here: this path routes,
+		 * and no real-frame grounding pins an emitted cell at this
+		 * site. */
+		if (rm_frame_hash(f, nm, id.name_len, id.group, id.mode,
+				  &hash))
 			id.hash = hash;
 		e = f->ops->rb_dir_entry(f->ops->ctx, &id, &master);
 		if (e == 1) {

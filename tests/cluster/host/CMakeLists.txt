@@ -230,7 +230,10 @@ set_tests_properties(cluster_host_fuzz_dlm_dir_directed PROPERTIES
 # shipping remaster table, which is compiled into the fuzz with the sanitizers
 # (its own object library, for the same reason as cluster_host_dlm_dir_fuzz).
 add_library(cluster_host_dlm_rm_fuzz OBJECT
-    ${CMAKE_SOURCE_DIR}/src/kernel-core/vms_dlm_rm_fsm.c)
+    ${CMAKE_SOURCE_DIR}/src/kernel-core/vms_dlm_rm_fsm.c
+    # rd vms-5b7b: the rm table's frames carry the PROVEN hash cell
+    # (vms_dlm_name_hash_proven) -- a pure TU, sanitized with the table.
+    ${CMAKE_SOURCE_DIR}/src/kernel-core/vms_dlm_hash.c)
 target_include_directories(cluster_host_dlm_rm_fuzz PRIVATE
     ${CMAKE_SOURCE_DIR}/src/kernel-core)
 target_compile_definitions(cluster_host_dlm_rm_fuzz PRIVATE OVMX_CLUSTER_HOST)

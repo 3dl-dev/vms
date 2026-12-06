@@ -928,7 +928,18 @@ grep -E '\.[sS]$' "$WORK/buildset" > "$WORK/prodasm" 2>/dev/null || : > "$WORK/p
 # the alpha-dec-vms client headers (musl-arch bits/stat.h: st_ino[3], st_fab_*,
 # the __OVMX_DECC_STAT_FIELDS list); a host libc has neither. They define no
 # sys$ service; their real compiles are mk_decc_shr.sh and the crtl-fd gate.
-SYMSCAN_EXCLUDE_RE="^src/kernel/|^src/kernel-netbsd/|^src/kernel-core/|^src/vmsfs/ods2/ods2_block_kern\.c$|^tools/cross-alpha-vms/musl-arch/src/internal/vms_alpha_syscall\.c$|^tools/cross-alpha-vms/musl-arch/src/thread/alpha-dec-vms/__set_thread_area\.c$|^tools/cross-alpha-vms/include-surface/compile_vms_unwind\.c$|^tools/cross-alpha-vms/musl-arch/src/malloc/alpha-dec-vms/lite_malloc\.c$|^tools/cross-alpha-vms/musl-arch/src/process/alpha-dec-vms/_Fork\.c$|^tools/cross-alpha-vms/musl-arch/src/exit/alpha-dec-vms/exit\.c$|^tools/cross-alpha-vms/musl-arch/src/stdio/alpha-dec-vms/__stdio_exit\.c$|^tools/cross-alpha-vms/musl-arch/src/time/alpha-dec-vms/clock_gettime\.c$|^tools/cross-alpha-vms/musl-arch/src/time/alpha-dec-vms/__tz\.c$|^src/vmsrms/crtl_rms_fd\.c$|^src/vmsrms/rms_vmsabi\.c$|^tools/cross-alpha-vms/include-surface/vms_abi_headers\.c$|^tools/cross-alpha-vms/joint-e2e/vmsabi_rms_test\.c$|^src/vmslink/ovmx_decc_stat\.c$|^tools/cross-alpha-vms/joint-e2e/crtl_fd_test\.c$|^src/libvms/syssvc/sys_vmsabi\.c$|^tools/cross-alpha-vms/include-surface/hostabi_bfd_shapes\.c$"
+# THREE MORE musl-arch sources fail the host scan only under the ubuntu-26.04
+# runner generation's gcc (rd vms-5b7b, 2026-12-06): sysinfo.c, mmap.c and
+# mremap.c (src/linux/ and src/mman/ alpha-dec-vms overrides of stock musl)
+# use musl's INTERNAL weak_alias()/syscall.h surface; the macro expands to
+# parameterless declarations, which current gcc errors on
+# (-Wdeclaration-missing-parameter-type). They compiled under the older runner
+# image, and they are the same class as lite_malloc.c/_Fork.c above: their
+# real compile is build-musl.sh's extracted alpha tree. What the exclusions
+# cost: the three leave the host-scan universe -- none defines any sys$ symbol
+# (sysinfo/mmap/mremap are POSIX forwarders; __vm_wait is an internal alias),
+# so no service hides behind them. Anchored + file-level, like every entry.
+SYMSCAN_EXCLUDE_RE="^src/kernel/|^src/kernel-netbsd/|^src/kernel-core/|^src/vmsfs/ods2/ods2_block_kern\.c$|^tools/cross-alpha-vms/musl-arch/src/internal/vms_alpha_syscall\.c$|^tools/cross-alpha-vms/musl-arch/src/thread/alpha-dec-vms/__set_thread_area\.c$|^tools/cross-alpha-vms/include-surface/compile_vms_unwind\.c$|^tools/cross-alpha-vms/musl-arch/src/malloc/alpha-dec-vms/lite_malloc\.c$|^tools/cross-alpha-vms/musl-arch/src/process/alpha-dec-vms/_Fork\.c$|^tools/cross-alpha-vms/musl-arch/src/exit/alpha-dec-vms/exit\.c$|^tools/cross-alpha-vms/musl-arch/src/stdio/alpha-dec-vms/__stdio_exit\.c$|^tools/cross-alpha-vms/musl-arch/src/time/alpha-dec-vms/clock_gettime\.c$|^tools/cross-alpha-vms/musl-arch/src/time/alpha-dec-vms/__tz\.c$|^src/vmsrms/crtl_rms_fd\.c$|^src/vmsrms/rms_vmsabi\.c$|^tools/cross-alpha-vms/include-surface/vms_abi_headers\.c$|^tools/cross-alpha-vms/joint-e2e/vmsabi_rms_test\.c$|^src/vmslink/ovmx_decc_stat\.c$|^tools/cross-alpha-vms/joint-e2e/crtl_fd_test\.c$|^src/libvms/syssvc/sys_vmsabi\.c$|^tools/cross-alpha-vms/include-surface/hostabi_bfd_shapes\.c$|^tools/cross-alpha-vms/musl-arch/src/linux/alpha-dec-vms/sysinfo\.c$|^tools/cross-alpha-vms/musl-arch/src/mman/alpha-dec-vms/mmap\.c$|^tools/cross-alpha-vms/musl-arch/src/mman/alpha-dec-vms/mremap\.c$"
 
 SYMCC=""
 for _c in cc gcc; do

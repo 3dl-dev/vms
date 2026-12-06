@@ -61,6 +61,9 @@
 #include "vms_dlm_proxy.h"    /* the requester seam under test */
 #include "vms_rms_lockname.h" /* the RMS file-access lock's name (rd vms-326) */
 #include "vms_dlm_hash.h"     /* rd vms-d63: the sub-resource hash */
+#include "vms_dlm_master.h"   /* the genesis-CSID setter/getter below calls;
+			       * an implicit declaration is a CI build ERROR
+			       * (rd vms-5b7b) */
 #include "vms_f11b_ser.h"     /* the XQP per-file serialization lock (rd vms-d63) */
 
 #include <pthread.h>

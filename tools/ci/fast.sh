@@ -21,9 +21,19 @@
 #      diff (tests/qemu/run_facility_negctl.sh); with --negctl-all, every one.
 #
 # usage: tools/ci/fast.sh [--base REF] [--no-fixtures] [--no-host] [--no-qemu]
-#                         [--negctl] [--negctl-all] [--jobs N] [--keep-image]
+#                         [--host-parity] [--negctl] [--negctl-all] [--jobs N]
+#                         [--keep-image]
 #   --base REF   diff base (default: merge-base with origin/main)
 #   --jobs N     QEMU shards booted at once (default 3; each VM ~1.5 GB)
+#   --host-parity  run the host leg inside ubuntu:26.04 -- the CI runner
+#                  generation -- instead of the host toolchain (rd vms-2f1).
+#                  The host gcc cannot even SEE several warning classes the
+#                  CI gcc errors on by default (implicit-function-
+#                  declaration, unterminated-string-initialization), which
+#                  is how four latent-on-main reds landed one PR at a time
+#                  before the lane existed. Slower: apt + cold build + full
+#                  ctest, ~30-45 min. Run it before pushing anything that
+#                  touches src/ or tests/.
 # Exit status: 0 only if every step that ran passed. Logs: $OUT (printed).
 #
 # It removes the image it built (unless --keep-image); the host build dir is
@@ -33,18 +43,19 @@ set -u
 
 ROOT=$(git rev-parse --show-toplevel) || exit 2
 cd "$ROOT" || exit 2
-BASE="" FIXTURES=1 HOST=1 QEMU=1 NEGCTL=0 NEGCTL_ALL=0 JOBS=3 KEEP=0
+ BASE="" FIXTURES=1 HOST=1 PARITY=0 QEMU=1 NEGCTL=0 NEGCTL_ALL=0 JOBS=3 KEEP=0
 while [ $# -gt 0 ]; do
     case "$1" in
     --base) BASE=$2; shift ;;
     --no-fixtures) FIXTURES=0 ;;
     --no-host) HOST=0 ;;
+    --host-parity) HOST=1 PARITY=1 ;;
     --no-qemu) QEMU=0 ;;
     --negctl) NEGCTL=1 ;;
     --negctl-all) NEGCTL=1; NEGCTL_ALL=1 ;;
     --jobs) JOBS=$2; shift ;;
     --keep-image) KEEP=1 ;;
-    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,41p' "$0"; exit 0 ;;
     *) echo "fast.sh: unknown argument $1" >&2; exit 2 ;;
     esac
     shift
@@ -91,7 +102,60 @@ if [ "$FIXTURES" = 1 ]; then
 fi
 
 # ---- 2. host build + ctest ----------------------------------------------------
-if [ "$HOST" = 1 ]; then
+if [ "$HOST" = 1 ] && [ "$PARITY" = 1 ]; then
+    # rd vms-2f1: the CI-generation lane. Same steps as the Build & Test job
+    # (same base image, same apt set, same configure, the /vms tree, the
+    # protection-caps grant, ctest) inside ubuntu:26.04, so the host gcc's
+    # blind spots are not the loop's blind spots. A cold run is ~30-45 min;
+    # the verdict is the log's own tail.
+    echo "== host-parity: build + ctest inside ubuntu:26.04 (the CI generation) =="
+    # Git inside the container must resolve the SAME paths git resolves on
+    # the host: a worktree's .git is a link to the main repo's gitdir, whose
+    # admin files in turn link back by absolute host path (runs 4-6 each paid
+    # for one missing link). So mount the tree AND the common git dir at
+    # their own absolute paths, and run with the workdir the host uses (rd
+    # vms-2f1).
+    GITCOMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || \
+        GITCOMMON=""
+    if [ -n "$GITCOMMON" ] && docker run --rm -v "$ROOT:$ROOT" -v "$GITCOMMON:$GITCOMMON" -w "$ROOT" ubuntu:26.04 bash -c '
+set -e
+# A build-parity left by a DIFFERENT mount mode (e.g. the old /w layout)
+# carries a CMakeCache that pins the old source dir and cmake refuses to
+# reuse it (run 8 paid for this). Self-heal: drop it when the recorded home
+# directory is not this one.
+if [ -f build-parity/CMakeCache.txt ] && ! grep -qF "CMAKE_HOME_DIRECTORY:INTERNAL=$PWD" build-parity/CMakeCache.txt; then
+    rm -rf build-parity
+fi
+apt-get -o Acquire::Retries=5 update -qq
+DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    cmake gcc make libc6-dev libreadline-dev strace libcap2-bin musl-tools ccache rsync \
+    git python3 python3-yaml cpio >/dev/null
+# python3-yaml: the workflow gate tests parse the real workflows with it.
+# cpio: the initramfs pack/fire-group tests. The container runs as root while
+# the mounted tree belongs to the host user, so git refuses "dubious
+# ownership" and every tier report dies rc=2 (rd vms-2f1, run-4 diagnosis).
+git config --global --add safe.directory "*"
+gcc --version | head -1
+cmake -B build-parity -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DBUILD_TOOLS=ON
+cmake --build build-parity -j"$(nproc)"
+mkdir -p /vms/SYS0/SYSCOMMON/SYSEXE /vms/SYS0/SYSCOMMON/SYSLIB
+mkdir -p /vms/SYS0/SYSCOMMON/SYSMGR /vms/SYS0/SYSCOMMON/SYSHLP
+chmod -R 777 /vms
+tests/libvms/grant_protection_caps.sh build-parity/bin/test_libvms_protection || \
+    echo "parity-lane: caps grant failed -- non-fatal here, ctest decides"
+cd build-parity
+# The CI Test step contract: the sanitizers env, and on pull_request
+# the slow label comes OUT (-LE slow) -- the lane mirrors what the PR CI
+# actually runs, minus the runner the image provides for free.
+export OVMX_FUZZ_REQUIRE_SANITIZERS=1
+ctest --output-on-failure --parallel "$(nproc)" -LE slow
+' > "$OUT/host-parity.log" 2>&1; then
+        grep -E "tests passed|tests failed" "$OUT/host-parity.log" | sed 's/^/     /'
+    else
+        fail "host-parity (see $OUT/host-parity.log)"
+        grep -iE "error:|tests failed" "$OUT/host-parity.log" | head -5 | sed 's/^/     /'
+    fi
+elif [ "$HOST" = 1 ]; then
     echo "== host: build + ctest (build-fast/)"
     if cmake -B build-fast -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DBUILD_TOOLS=ON > "$OUT/host-configure.log" 2>&1 \
        && cmake --build build-fast -j"$(nproc)" > "$OUT/host-build.log" 2>&1; then

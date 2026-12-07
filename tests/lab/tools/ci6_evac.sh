@@ -327,11 +327,16 @@ STAGE=/lab/run-ci6evac
 if [ "$DRY" = 1 ]; then
 	echo "STAGE EVACWL.MAR -> vax1, EVPROBE.MAR -> vax2 (vput.py)"
 else
-	kubectl -n $NS exec "$POD" -- mkdir -p $STAGE || die "stage dir"
-	for f in "$CI6/EVACWL.MAR" "$CI6/EVPROBE.MAR" "$HERE/vput.py"; do
-		kubectl -n $NS cp "$f" "$POD:$STAGE/$(basename "$f")" || die "kubectl cp $f"
-	done
-	kubectl -n $NS exec "$POD" -- python3 $STAGE/vput.py 10.2.1.1 $STAGE/EVACWL.MAR || die "FTP EVACWL.MAR"
+ 	kubectl -n $NS exec "$POD" -- mkdir -p $STAGE || die "stage dir"
+ 	for f in "$CI6/EVACWL.MAR" "$CI6/EVPROBE.MAR" "$HERE/vput.py"; do
+ 		kubectl -n $NS cp "$f" "$POD:$STAGE/$(basename "$f")" || die "kubectl cp $f"
+ 	done
+ 	# LOCAL PATCH (vms-9676, uncommitted): stage the rotated FTP password as
+ 	# .pw next to vput.py (never argv, never a tracked file; 600-perm temp).
+ 	if [ -s "${CI6_FTPPW:-}" ]; then
+ 		kubectl -n $NS cp "$CI6_FTPPW" "$POD:$STAGE/.pw" || die "kubectl cp ftp pw"
+ 	fi
+ 	kubectl -n $NS exec "$POD" -- python3 $STAGE/vput.py 10.2.1.1 $STAGE/EVACWL.MAR || die "FTP EVACWL.MAR"
 	kubectl -n $NS exec "$POD" -- python3 $STAGE/vput.py 10.2.1.2 $STAGE/EVPROBE.MAR || die "FTP EVPROBE.MAR"
 fi
 send vax1 'SET DEFAULT SYS$LOGIN'

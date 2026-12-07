@@ -5,7 +5,15 @@ import ftplib, os, sys
 
 host = sys.argv[1]
 ftp = ftplib.FTP(host, timeout=60)
-ftp.login('SYSTEM', 'system')
+# LOCAL PATCH (vms-9676, uncommitted, disclosed in the capture README): the
+# vms-aa2-rotated SYSTEM password is staged next to this script as .pw by the
+# fire driver; never hardcode or argv-pass it.
+_pw = 'system'
+for _p in ('/lab/run-ci6evac/.pw',):
+    if os.path.exists(_p):
+        with open(_p) as _f:
+            _pw = _f.read().strip() or _pw
+ftp.login('SYSTEM', _pw)
 for p in sys.argv[2:]:
     loc, _, rem = p.partition('=')
     with open(loc, 'rb') as f:

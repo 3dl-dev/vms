@@ -51,6 +51,13 @@ import remaster_census as rc  # noqa: E402
 BODY_LEN = 132
 DEQ_OP = 0x03
 DEQ_CAT = 0x02
+# cat-0x02 op-0x04: the directory-entry REMOVAL (rd vms-e09's master-side
+# shape; rd vms-1d0: a releases-only census called every fire "OVMX 0"
+# while OVMX emitted faithful removals -- removals are counted now too).
+RM_OP = 0x04
+# body[0:4]: the CM's send/ack message numbers -- stamped per dialog AFTER
+# the builder, not comparable across sessions (rd vms-1d0).
+CM_DIALOG_LEN = 4
 ANSWER_CAT = 0x82
 
 # The OUIs a real DEC/Digital interface sends from. Everything else in this
@@ -73,6 +80,24 @@ def deq_frames(paths):
             if len(body) < BODY_LEN:
                 continue
             if body[8] != DEQ_CAT or body[9] != DEQ_OP:
+                continue
+            (real if src[:3].hex() in REAL_OUI else ovmx).append(bytes(body))
+    return real, ovmx
+
+
+def dir_remove_frames(paths):
+    """(real, ovmx) lists of cat-0x02 op-0x04 DIRECTORY-REMOVAL bodies, by
+    sender OUI -- the same SCS-MSG discriminators as deq_frames, so the census
+    and the executive agree on what a frame IS before they disagree on a byte.
+    The corpus shapes (rd vms-e09 / the dlm_dir_remove grounding rows): a
+    removal is name-bearing, carries NO transaction (0 in 8106/8106 real), and
+    is never answered."""
+    real, ovmx = [], []
+    for p in paths:
+        for _idx, src, _dst, body in rc.sca_bodies_with_src(p):
+            if len(body) < BODY_LEN:
+                continue
+            if body[8] != DEQ_CAT or body[9] != RM_OP:
                 continue
             (real if src[:3].hex() in REAL_OUI else ovmx).append(bytes(body))
     return real, ovmx
@@ -201,7 +226,13 @@ def disagreements(real, ovmx):
     """Cells where the value sets of the two senders are DISJOINT -- i.e. OVMX
     writes something no real sender was ever observed writing there."""
     out = []
-    for off in range(BODY_LEN):
+    # body[0:CM_DIALOG_LEN] is EXCLUDED (rd vms-1d0): the CM stamps those
+    # bytes per dialog after the builder (pcap_to_conformance.py documents the
+    # same for wire frames), so they differ between sessions by design and a
+    # disjointness test on them is an artifact -- fire-5's census flagged
+    # exactly those bytes and nothing else. body[4:8], the transaction, is the
+    # builder's cell and stays in.
+    for off in range(CM_DIALOG_LEN, BODY_LEN):
         rv = {b[off] for b in real}
         ov = {b[off] for b in ovmx}
         if rv and ov and not (rv & ov):
@@ -212,10 +243,14 @@ def disagreements(real, ovmx):
 def report(paths):
     real, ovmx = deq_frames(paths)
     answers = deq_answers(paths)
+    rreal, rovmlx = dir_remove_frames(paths)
     print("cat-0x02 op-0x03 releases: REAL %d, OVMX %d" % (len(real), len(ovmx)))
     print("cat-0x82 op-0x03 ANSWERS anywhere in the corpus: %d" % len(answers))
+    print("cat-0x02 op-0x04 REMOVALS: REAL %d, OVMX %d" % (len(rreal), len(rovmlx)))
     cell_report(real, "REAL")
     cell_report(ovmx, "OVMX")
+    cell_report(rreal, "REAL removal")
+    cell_report(rovmlx, "OVMX removal")
     print("\n=== cells where OVMX's value was never seen from a real sender")
     for off, rv, ov in disagreements(real, ovmx):
         print("  body[%3d] (abs %3d) real %s  OVMX %s"
@@ -271,6 +306,17 @@ def selftest(repo):
     check('real releases carrying a transaction at body[4:8]',
           sum(1 for b in real if b[4:8] != b'\0' * 4), 0)
     check('answers to a release, anywhere in the corpus', len(answers), 0)
+    # rd vms-1d0: removals were a blind family -- a releases-only census
+    # called every fire "OVMX 0" while OVMX emitted faithful master-side
+    # removals (fires 3b/4). They are counted now, with the corpus figures
+    # pinned the way every other family here is pinned.
+    rreal, rovmlx = dir_remove_frames(paths)
+    check('real removals in the corpus', len(rreal), 19838)   # e09 measured 8,106 when it filed; the December captures grew the family
+    check('OVMX removals in the corpus', len(rovmlx), 49)     # previously invisible to this tool
+    check('real removals carrying a transaction at body[4:8]',
+          sum(1 for b in rreal if b[4:8] != b'\0\0\0\0'), 0)  # e09's R3 shape: a removal is a notification
+    check('disagreements never flag the CM dialog span (body[0:CM_DIALOG_LEN])',
+          [off for off, _r, _o in disagreements(real, ovmx) if off < CM_DIALOG_LEN], [])
     # 15 of the 16, not all of them: the one the rd vms-5cd fix fire emitted
     # (2026-10-22, pod lab5cd) opens NO transaction, which is what 41,788 of
     # 41,788 real releases do. The emitter was fixed by rd vms-194 between the

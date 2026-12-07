@@ -125,6 +125,13 @@ cluster_host_test(test_dlm_hash         test_dlm_hash.c)
 # SEVEN bytes of twenty-six -- and the refusals: no label, no name (INV-6: the
 # executive invents no volume).
 cluster_host_test(test_rms_lockname     test_rms_lockname.c)
+# rd vms-97c9: the cluster-visible EPID at body[20:24] -- the census-pinned
+# form (re-measured 2026-12-07: 21,269 pid-form op-0x01 cells, zero invariant
+# violations), the allocator policy, and the refusal cells: an inexpressible
+# slot is never truncated by modulo, an unobserved low word is never minted,
+# and every minted id passes the census tool's own pid-shaped predicate.
+cluster_host_test(test_dlm_epid         test_dlm_epid.c)
+cluster_host_test(test_dlm_epid_negctl  test_dlm_epid_negctl.c)
 
 # rd vms-5339: never-crash-a-peer fuzz of the DLM (+ CM PARAMS) wire decoders.
 # To catch an over-read INSIDE the codec, the codec itself must be sanitizer-

@@ -860,7 +860,7 @@ static void test_the_held_frame(void)
 	(void)step("rm-13-notif", RMT_O_CSID);
 	(void)step("rm-13-notif", RMT_H_CSID);
 	if (g_f.n_sent < 1u) {
-		ct_check(0, "the op-0x14 still goes out");
+		ct_check(0, "  the op-0x14 still goes out");
 	} else {
 		const uint8_t *b14 = g_f.sent[0].body;
 		uint16_t grp14 = (uint16_t)((uint32_t)b14[44] |
@@ -878,7 +878,7 @@ static void test_the_held_frame(void)
 			 "bugchecked a real VAX (ci6evac-021920, rd "
 			 "vms-5b7b) ***");
 		ct_check_eq_u32(g_rm.hash_ungrounded, 0u,
-			 "nothing withheld: the identity is in coverage");
+			 "  nothing withheld: the identity is in coverage");
 	}
 
 	printf("-- NEGATIVE CONTROL: a tree this executive does not master is "
@@ -1540,10 +1540,10 @@ static void test_vms5b7b_end_hash_is_derived_not_zero(void)
 	(void)step("rm-0f-member-req", RMT_O_CSID);
 	ct_check(step("rm-11-notif", RMT_O_CSID) == VMS_DLM_RM_HANDLED,
 		 "  the op-0x11 is HANDLED");
-	ct_check_eq_u32(g_f.n_sent, 1u, "ONE frame goes out");
+	ct_check_eq_u32(g_f.n_sent, 1u, "  ONE frame goes out");
 	ct_check(g_f.n_sent == 1u && g_f.sent[0].body[9] == 0x13 &&
 		 g_f.sent[0].csid == RMT_N_CSID,
-		 "the op-0x13, to the new master");
+		 "  the op-0x13, to the new master");
 	if (g_f.n_sent == 1u) {
 		const struct vms_fixture *real = fixture("rm-13-notif");
 
@@ -1555,7 +1555,7 @@ static void test_vms5b7b_end_hash_is_derived_not_zero(void)
 			 "-- derived, not zero ***");
 	}
 	ct_check_eq_u32(g_rm.hash_ungrounded, 0u,
-		 "nothing withheld: the identity is in coverage");
+		 "  nothing withheld: the identity is in coverage");
 }
 
 static void test_holder_refusals(void)

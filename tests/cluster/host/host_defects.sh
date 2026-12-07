@@ -537,10 +537,10 @@ EOF
         isolation)    echo "isolated";;
         why)          echo "rm_frame_hash()'s vms_dlm_name_hash_proven() fallback is disabled, so a frame built for an identity the engine holds no hash for never gets a grounded cell: the withholding sites go silent (hash_ungrounded stays 0, the op-0x13/0x14 is not sent) and the routing path leaves the zero id cell -- exactly the wire shape of ci6evac-021920, in which a zero cell in an end-of-records bugchecked a real VAX V7.3 with LOCKMGRERR.";;
         require_fail) hd_lines <<'EOF'
-the op-0x14 still goes out
-ONE frame goes out
-the op-0x13, to the new master
-nothing withheld: the identity is in coverage
+  the op-0x14 still goes out
+  ONE frame goes out
+  the op-0x13, to the new master
+  nothing withheld: the identity is in coverage
 EOF
                       ;;
         esac;;
@@ -4035,6 +4035,7 @@ EOF
   the hand-over is ARMED
   the new master left: the hand-over is dropped
   to the new master
+  the op-0x13, to the new master
 EOF
                       ;;
         esac;;

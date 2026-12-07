@@ -1,0 +1,488 @@
+=== OVMX keystroke oracle (vms-370): play 45 cases into OPA0: ===
+[ksplay] A0.SETUP
+[ksplay] A1.SETUP2
+[ksplay] A2.SETUP3
+[ksplay] BC.READ
+[ksplay] EDT.KEYPAD
+[ksplay] EDT.KEYPAD2
+[ksplay] EDT.KEYPAD3
+[ksplay] EDT.KEYPAD4
+[ksplay] EDT.LINE
+[ksplay] EDT.LINE2
+[ksplay] EDT.LINE3
+[ksplay] EDT.SCREEN
+[ksplay] ERR.DCL
+[ksplay] HLP.NAV
+[ksplay] LE.CTRLJ
+[ksplay] LE.CTRLR
+[ksplay] LE.CTRLU
+[ksplay] LE.CTRLW
+[ksplay] LE.CTRLX
+[ksplay] LE.CURSOR
+[ksplay] LE.DEL
+[ksplay] LE.OVERSTRIKE
+[ksplay] LOGIN.BANNER
+[ksplay] LOGOUT
+[ksplay] OOB.CTRLO
+[ksplay] OOB.CTRLS
+[ksplay] OOB.CTRLY
+[ksplay] OOB.PROMPT
+[ksplay] PG.DIR
+[ksplay] PG.SHOW
+[ksplay] PG.TYPE
+[ksplay] Q.EDTNUM
+[ksplay] Q.EDTNUM2
+[ksplay] RC.ALL
+[ksplay] RC.RECALL
+[ksplay] RD.EOF
+[ksplay] RD.NOECHO
+[ksplay] RD.PROMPT
+[ksplay] RD.TIMED
+[ksplay] TA.CTRLX
+[ksplay] TA.LOGIN
+  [W] expect '4711.*\\$ $' timed out
+[ksplay] TA.USERNAME
+  [U] expect 'Password: $' timed out
+  [P] expect '\\n.?\\$ $' timed out
+[ksplay] TA.WAIT.CR
+[ksplay] TA.WAIT
+[ksplay] WRAP.LONG
+MATCH    BC.READ S vs vax73
+MATCH    BC.READ W vs vax73
+MATCH    BC.READ R vs vax73
+MATCH    EDT.KEYPAD C vs vax73
+MATCH    EDT.KEYPAD R1 vs vax73
+MATCH    EDT.KEYPAD R2 vs vax73
+MATCH    EDT.KEYPAD R3 vs vax73
+MATCH    EDT.KEYPAD X vs vax73
+MATCH    EDT.KEYPAD T vs vax73
+MATCH    EDT.KEYPAD W vs vax73
+MATCH    EDT.KEYPAD U vs vax73
+MATCH    EDT.KEYPAD L vs vax73
+MATCH    EDT.KEYPAD UL vs vax73
+MATCH    EDT.KEYPAD CC vs vax73
+MATCH    EDT.KEYPAD UC vs vax73
+MATCH    EDT.KEYPAD D vs vax73
+MATCH    EDT.KEYPAD S vs vax73
+MATCH    EDT.KEYPAD S2 vs vax73
+MATCH    EDT.KEYPAD S2a vs vax73
+MATCH    EDT.KEYPAD CUT vs vax73
+MATCH    EDT.KEYPAD D2 vs vax73
+MATCH    EDT.KEYPAD P vs vax73
+MATCH    EDT.KEYPAD F vs vax73
+MATCH    EDT.KEYPAD F2 vs vax73
+MATCH    EDT.KEYPAD F3 vs vax73
+MATCH    EDT.KEYPAD N vs vax73
+MATCH    EDT.KEYPAD Na vs vax73
+MATCH    EDT.KEYPAD A vs vax73
+MATCH    EDT.KEYPAD Aa vs vax73
+MATCH    EDT.KEYPAD E vs vax73
+MATCH    EDT.KEYPAD B vs vax73
+MATCH    EDT.KEYPAD Ba vs vax73
+MATCH    EDT.KEYPAD Z vs vax73
+MATCH    EDT.KEYPAD TW vs vax73
+MATCH    EDT.KEYPAD Q vs vax73
+MATCH    EDT.KEYPAD2 V1 vs vax73
+MATCH    EDT.KEYPAD2 C vs vax73
+MATCH    EDT.KEYPAD2 E vs vax73
+MATCH    EDT.KEYPAD2 T vs vax73
+MATCH    EDT.KEYPAD2 R vs vax73
+MATCH    EDT.KEYPAD2 S vs vax73
+MATCH    EDT.KEYPAD2 Sa vs vax73
+MATCH    EDT.KEYPAD2 Sb vs vax73
+MATCH    EDT.KEYPAD2 Sc vs vax73
+MATCH    EDT.KEYPAD2 Sd vs vax73
+MATCH    EDT.KEYPAD2 J vs vax73
+MATCH    EDT.KEYPAD2 BS vs vax73
+MATCH    EDT.KEYPAD2 U vs vax73
+MATCH    EDT.KEYPAD2 UW vs vax73
+MATCH    EDT.KEYPAD2 BOT vs vax73
+MATCH    EDT.KEYPAD2 TOP vs vax73
+MATCH    EDT.KEYPAD2 SEC vs vax73
+MATCH    EDT.KEYPAD2 SECa vs vax73
+MATCH    EDT.KEYPAD2 DN vs vax73
+MATCH    EDT.KEYPAD2 DN2 vs vax73
+MATCH    EDT.KEYPAD2 UP vs vax73
+MATCH    EDT.KEYPAD2 UPa vs vax73
+MATCH    EDT.KEYPAD2 W vs vax73
+MATCH    EDT.KEYPAD2 CMD vs vax73
+MATCH    EDT.KEYPAD2 CMD2 vs vax73
+MATCH    EDT.KEYPAD2 CMD3 vs vax73
+MATCH    EDT.KEYPAD2 Z vs vax73
+MATCH    EDT.KEYPAD2 Q vs vax73
+MATCH    EDT.KEYPAD3 C vs vax73
+MATCH    EDT.KEYPAD3 W1 vs vax73
+MATCH    EDT.KEYPAD3 W2 vs vax73
+MATCH    EDT.KEYPAD3 O vs vax73
+MATCH    EDT.KEYPAD3 DE vs vax73
+MATCH    EDT.KEYPAD3 CH vs vax73
+MATCH    EDT.KEYPAD3 S vs vax73
+MATCH    EDT.KEYPAD3 S2 vs vax73
+MATCH    EDT.KEYPAD3 AP vs vax73
+MATCH    EDT.KEYPAD3 D vs vax73
+MATCH    EDT.KEYPAD3 S3 vs vax73
+MATCH    EDT.KEYPAD3 S3a vs vax73
+MATCH    EDT.KEYPAD3 RP vs vax73
+MATCH    EDT.KEYPAD3 B vs vax73
+MATCH    EDT.KEYPAD3 Ba vs vax73
+MATCH    EDT.KEYPAD3 B2 vs vax73
+MATCH    EDT.KEYPAD3 CR vs vax73
+MATCH    EDT.KEYPAD3 CRa vs vax73
+MATCH    EDT.KEYPAD3 DL vs vax73
+MATCH    EDT.KEYPAD3 UC vs vax73
+MATCH    EDT.KEYPAD3 E vs vax73
+MATCH    EDT.KEYPAD3 T vs vax73
+MATCH    EDT.KEYPAD3 Z vs vax73
+DIFF     EDT.KEYPAD3 TW vs vax73  (known: vms-c37: VAX EDT uninitialised-read bug -- do not reproduce. VAX EDT numbers a line PASTE/REPLACE opens at [EOB] with 6 bytes of its own buffer memory read as the number -- 1576.44393 = 0x09657669 = "ive" + 0x09 (the end of the line before it and its length), Q.EDTNUM2 T1 likewise ("ur\n" = 6.84661); reproducible on the VAX, not a numbering rule)
+    --- real-vax73
+    +++ ovmx
+    @@ -2,5 +2,5 @@
+     <CR>    1       one two <CR><LF>
+         2       five!<CR><LF>
+    - 1576.44393 four <CR><LF>
+    +    3       four <CR><LF>
+     [EOB]<CR><LF>
+     <CR>*
+MATCH    EDT.KEYPAD3 Q vs vax73
+MATCH    EDT.KEYPAD4 C vs vax73
+MATCH    EDT.KEYPAD4 E vs vax73
+MATCH    EDT.KEYPAD4 T vs vax73
+MATCH    EDT.KEYPAD4 X vs vax73
+MATCH    EDT.KEYPAD4 J vs vax73
+MATCH    EDT.KEYPAD4 P vs vax73
+MATCH    EDT.KEYPAD4 P2 vs vax73
+MATCH    EDT.KEYPAD4 EN vs vax73
+MATCH    EDT.KEYPAD4 B vs vax73
+MATCH    EDT.KEYPAD4 P3 vs vax73
+MATCH    EDT.KEYPAD4 Z vs vax73
+MATCH    EDT.KEYPAD4 Q vs vax73
+MATCH    EDT.LINE O vs vax73
+MATCH    EDT.LINE I vs vax73
+MATCH    EDT.LINE A vs vax73
+MATCH    EDT.LINE B vs vax73
+MATCH    EDT.LINE Z vs vax73
+MATCH    EDT.LINE T vs vax73
+MATCH    EDT.LINE X vs vax73
+MATCH    EDT.LINE2 O vs vax73
+MATCH    EDT.LINE2 I vs vax73
+MATCH    EDT.LINE2 A vs vax73
+MATCH    EDT.LINE2 B vs vax73
+MATCH    EDT.LINE2 C vs vax73
+MATCH    EDT.LINE2 Z vs vax73
+MATCH    EDT.LINE2 X vs vax73
+MATCH    EDT.LINE2 O2 vs vax73
+MATCH    EDT.LINE2 R1 vs vax73
+MATCH    EDT.LINE2 R2 vs vax73
+MATCH    EDT.LINE2 R3 vs vax73
+MATCH    EDT.LINE2 R4 vs vax73
+MATCH    EDT.LINE2 N1 vs vax73
+MATCH    EDT.LINE2 I2 vs vax73
+MATCH    EDT.LINE2 T1 vs vax73
+MATCH    EDT.LINE2 T2 vs vax73
+MATCH    EDT.LINE2 T3 vs vax73
+MATCH    EDT.LINE2 F1 vs vax73
+MATCH    EDT.LINE2 F2 vs vax73
+MATCH    EDT.LINE2 S1 vs vax73
+MATCH    EDT.LINE2 D1 vs vax73
+MATCH    EDT.LINE2 T4 vs vax73
+MATCH    EDT.LINE2 E1 vs vax73
+MATCH    EDT.LINE2 X2 vs vax73
+MATCH    EDT.LINE3 O vs vax73
+MATCH    EDT.LINE3 I vs vax73
+MATCH    EDT.LINE3 A vs vax73
+MATCH    EDT.LINE3 B vs vax73
+MATCH    EDT.LINE3 C vs vax73
+MATCH    EDT.LINE3 D vs vax73
+MATCH    EDT.LINE3 Z vs vax73
+MATCH    EDT.LINE3 CP vs vax73
+MATCH    EDT.LINE3 T1 vs vax73
+MATCH    EDT.LINE3 MV vs vax73
+MATCH    EDT.LINE3 T2 vs vax73
+MATCH    EDT.LINE3 WR vs vax73
+MATCH    EDT.LINE3 IN vs vax73
+MATCH    EDT.LINE3 T3 vs vax73
+MATCH    EDT.LINE3 T4 vs vax73
+MATCH    EDT.LINE3 T5 vs vax73
+MATCH    EDT.LINE3 F1 vs vax73
+MATCH    EDT.LINE3 F2 vs vax73
+MATCH    EDT.LINE3 X1 vs vax73
+MATCH    EDT.LINE3 X2 vs vax73
+MATCH    EDT.LINE3 SB vs vax73
+MATCH    EDT.LINE3 Q vs vax73
+MATCH    EDT.SCREEN O vs vax73
+MATCH    EDT.SCREEN C vs vax73
+MATCH    EDT.SCREEN D vs vax73
+MATCH    EDT.SCREEN R vs vax73
+MATCH    EDT.SCREEN X vs vax73
+MATCH    EDT.SCREEN Z vs vax73
+MATCH    EDT.SCREEN Q vs vax73
+MATCH    ERR.DCL E1 vs vax73
+MATCH    ERR.DCL E2 vs vax73
+MATCH    ERR.DCL E3 vs vax73
+MATCH    ERR.DCL E4 vs vax73
+MATCH    ERR.DCL E5 vs vax73
+MATCH    ERR.DCL E6 vs vax73
+MATCH    ERR.DCL E6Z vs vax73
+MATCH    ERR.DCL E7 vs vax73
+MATCH    ERR.DCL E8 vs vax73
+MATCH    ERR.DCL E9 vs vax73
+MATCH    ERR.DCL E10 vs vax73
+DIFF     HLP.NAV H vs vax73  (known: vms-f9e: framing matches; the help TEXT is OVMX's own (clean-room), and RECALL has no /INPUT /OUTPUT /PAGE)
+    --- real-vax73
+    +++ ovmx
+    @@ -3,12 +3,12 @@
+     RECALL<CR><LF>
+     <CR><LF>
+    + Brings back a command from the recall buffer, the list of commands<CR><LF>
+    + recently entered at this terminal, so that it can be edited and run.<CR><LF>
+     <CR><LF>
+    -     Displays up to 254 previously entered commands on the screen for<CR><LF>
+    -     subsequent execution.<CR><LF>
+    + Format: RECALL [command-specifier]<CR><LF>
+     <CR><LF>
+    -     Format<CR><LF>
+    -<CR><LF>
+    -       RECALL  [command-specifier]<CR><LF>
+    -   <CR><LF>
+    + The recalled command is shown after the next prompt, ready to edit;<CR><LF>
+    + press RETURN to run it. RECALL commands are never kept in the<CR><LF>
+    + buffer.<CR><LF>
+     <CR><LF>
+     <CR><LF>
+    @@ -17,5 +17,5 @@
+     <CR><LF>
+       Parameter  Qualifiers<CR><LF>
+    -  /ALL       /ERASE     /INPUT     /OUTPUT    /PAGE<CR><LF>
+    +  /ALL       /ERASE<CR><LF>
+       Examples<CR><LF>
+     <CR><LF>
+DIFF     HLP.NAV S vs vax73  (known: vms-f9e: framing matches; the help TEXT is OVMX's own (clean-room))
+    --- real-vax73
+    +++ ovmx
+    @@ -5,12 +5,8 @@
+       /ALL<CR><LF>
+     <CR><LF>
+    -     Displays all the commands (and their numbers) available for<CR><LF>
+    -     recall. Do not use the /ALL qualifier with the other RECALL<CR><LF>
+    -     qualifiers.<CR><LF>
+    +   Lists every command in the recall buffer with its number, the most<CR><LF>
+    +   recent first.<CR><LF>
+     <CR><LF>
+    -                                    NOTE<CR><LF>
+    -<CR><LF>
+    -        The RECALL command is never stored in the recall buffer.<CR><LF>
+    -   <CR><LF>
+    +   Format: /ALL<CR><LF>
+     <CR><LF>
+     <CR><LF>
+MATCH    HLP.NAV B1 vs vax73
+MATCH    HLP.NAV B2 vs vax73
+MATCH    HLP.NAV B3 vs vax73
+MATCH    LE.CTRLJ T vs vax73
+MATCH    LE.CTRLJ J vs vax73
+MATCH    LE.CTRLJ R vs vax73
+MATCH    LE.CTRLR T vs vax73
+MATCH    LE.CTRLR D vs vax73
+MATCH    LE.CTRLR X vs vax73
+MATCH    LE.CTRLR F vs vax73
+MATCH    LE.CTRLR R vs vax73
+MATCH    LE.CTRLU T vs vax73
+MATCH    LE.CTRLU U vs vax73
+MATCH    LE.CTRLU F vs vax73
+MATCH    LE.CTRLU R vs vax73
+MATCH    LE.CTRLW T vs vax73
+MATCH    LE.CTRLW W vs vax73
+MATCH    LE.CTRLW R vs vax73
+MATCH    LE.CTRLX T vs vax73
+MATCH    LE.CTRLX X vs vax73
+MATCH    LE.CTRLX F vs vax73
+MATCH    LE.CTRLX R vs vax73
+MATCH    LE.CURSOR T vs vax73
+MATCH    LE.CURSOR H vs vax73
+MATCH    LE.CURSOR W vs vax73
+MATCH    LE.CURSOR E vs vax73
+MATCH    LE.CURSOR D vs vax73
+MATCH    LE.CURSOR I vs vax73
+MATCH    LE.CURSOR L vs vax73
+MATCH    LE.CURSOR G vs vax73
+MATCH    LE.CURSOR F vs vax73
+MATCH    LE.CURSOR R vs vax73
+MATCH    LE.DEL T vs vax73
+MATCH    LE.DEL D1 vs vax73
+MATCH    LE.DEL D2 vs vax73
+MATCH    LE.DEL F vs vax73
+MATCH    LE.DEL R vs vax73
+MATCH    LE.OVERSTRIKE T vs vax73
+MATCH    LE.OVERSTRIKE L1 vs vax73
+MATCH    LE.OVERSTRIKE L2 vs vax73
+MATCH    LE.OVERSTRIKE A vs vax73
+MATCH    LE.OVERSTRIKE O vs vax73
+MATCH    LE.OVERSTRIKE R vs vax73
+MATCH    LOGIN.BANNER U vs vax73
+MATCH    LOGIN.BANNER N vs vax73
+MATCH    LOGIN.BANNER P vs vax73
+MATCH    LOGOUT L vs vax73
+MATCH    LOGOUT R vs vax73
+MATCH    LOGOUT X vs vax73
+MATCH    OOB.CTRLO OW vs vax73
+MATCH    OOB.CTRLO OW2 vs vax73
+MATCH    OOB.CTRLO Y vs vax73
+MATCH    OOB.CTRLO S vs vax73
+MATCH    OOB.CTRLS H vs vax73
+MATCH    OOB.CTRLS Y vs vax73
+MATCH    OOB.CTRLS X vs vax73
+MATCH    OOB.CTRLY Y vs vax73
+MATCH    OOB.CTRLY C vs vax73
+MATCH    OOB.CTRLY S vs vax73
+MATCH    OOB.PROMPT Y vs vax73
+MATCH    OOB.PROMPT C vs vax73
+MATCH    OOB.PROMPT T vs vax73
+MATCH    OOB.PROMPT S vs vax73
+MATCH    OOB.PROMPT T2 vs vax73
+MATCH    OOB.PROMPT O vs vax73
+MATCH    OOB.PROMPT O2 vs vax73
+MATCH    OOB.PROMPT P vs vax73
+MATCH    OOB.PROMPT Y2 vs vax73
+MATCH    PG.DIR D vs vax73
+MATCH    PG.DIR R1 vs vax73
+MATCH    PG.DIR R2 vs vax73
+MATCH    PG.DIR R3 vs vax73
+MATCH    PG.DIR C vs vax73
+MATCH    PG.DIR C1 vs vax73
+MATCH    PG.DIR C2 vs vax73
+MATCH    PG.DIR C3 vs vax73
+MATCH    PG.SHOW S vs vax73
+MATCH    PG.SHOW R1 vs vax73
+MATCH    PG.SHOW R2 vs vax73
+MATCH    PG.SHOW R3 vs vax73
+MATCH    PG.TYPE T vs vax73
+MATCH    PG.TYPE R1 vs vax73
+MATCH    PG.TYPE R2 vs vax73
+MATCH    PG.TYPE R3 vs vax73
+MATCH    Q.EDTNUM V2 vs vax73
+MATCH    Q.EDTNUM V3 vs vax73
+MATCH    Q.EDTNUM V4 vs vax73
+MATCH    Q.EDTNUM V5 vs vax73
+MATCH    Q.EDTNUM V6 vs vax73
+MATCH    Q.EDTNUM V7 vs vax73
+MATCH    Q.EDTNUM I1 vs vax73
+MATCH    Q.EDTNUM I2 vs vax73
+MATCH    Q.EDTNUM I3 vs vax73
+MATCH    Q.EDTNUM I4 vs vax73
+MATCH    Q.EDTNUM I5 vs vax73
+MATCH    Q.EDTNUM I6 vs vax73
+MATCH    Q.EDTNUM I7 vs vax73
+MATCH    Q.EDTNUM T1 vs vax73
+MATCH    Q.EDTNUM E1 vs vax73
+MATCH    Q.EDTNUM T2 vs vax73
+MATCH    Q.EDTNUM C1 vs vax73
+MATCH    Q.EDTNUM C vs vax73
+MATCH    Q.EDTNUM K1 vs vax73
+MATCH    Q.EDTNUM K2 vs vax73
+MATCH    Q.EDTNUM K3 vs vax73
+MATCH    Q.EDTNUM K4 vs vax73
+MATCH    Q.EDTNUM K5 vs vax73
+MATCH    Q.EDTNUM K6 vs vax73
+MATCH    Q.EDTNUM K7 vs vax73
+MATCH    Q.EDTNUM K8 vs vax73
+MATCH    Q.EDTNUM K9 vs vax73
+MATCH    Q.EDTNUM KZ vs vax73
+MATCH    Q.EDTNUM T3 vs vax73
+MATCH    Q.EDTNUM R1 vs vax73
+MATCH    Q.EDTNUM T4 vs vax73
+MATCH    Q.EDTNUM Q vs vax73
+MATCH    Q.EDTNUM2 V2 vs vax73
+MATCH    Q.EDTNUM2 V3 vs vax73
+MATCH    Q.EDTNUM2 V4 vs vax73
+MATCH    Q.EDTNUM2 V5 vs vax73
+MATCH    Q.EDTNUM2 V7 vs vax73
+MATCH    Q.EDTNUM2 C1 vs vax73
+MATCH    Q.EDTNUM2 C vs vax73
+MATCH    Q.EDTNUM2 S vs vax73
+MATCH    Q.EDTNUM2 S1 vs vax73
+MATCH    Q.EDTNUM2 X vs vax73
+MATCH    Q.EDTNUM2 B vs vax73
+MATCH    Q.EDTNUM2 P vs vax73
+MATCH    Q.EDTNUM2 P2 vs vax73
+MATCH    Q.EDTNUM2 U vs vax73
+MATCH    Q.EDTNUM2 S2 vs vax73
+MATCH    Q.EDTNUM2 S3 vs vax73
+MATCH    Q.EDTNUM2 A vs vax73
+MATCH    Q.EDTNUM2 B2 vs vax73
+MATCH    Q.EDTNUM2 P3 vs vax73
+MATCH    Q.EDTNUM2 KZ vs vax73
+DIFF     Q.EDTNUM2 T1 vs vax73  (known: vms-c37: VAX EDT uninitialised-read bug -- do not reproduce. Same artefact -- 6.84661 = "ur\n", 114867054.85856 = " \x08\0ur\n", bytes of the neighbouring line's text and length)
+    --- real-vax73
+    +++ ovmx
+    @@ -2,6 +2,6 @@
+     <CR>    1       <CR><LF>
+         2       three four<CR><LF>
+    -    6.84661 one one <CR><LF>
+    - 114867054.85856 one two<CR><LF>
+    +    3       one one <CR><LF>
+    +    4       one two<CR><LF>
+     [EOB]<CR><LF>
+     <CR>*
+MATCH    Q.EDTNUM2 Q vs vax73
+MATCH    Q.EDTNUM2 R1 vs vax73
+MATCH    Q.EDTNUM2 R2 vs vax73
+MATCH    Q.EDTNUM2 R3 vs vax73
+MATCH    Q.EDTNUM2 R4 vs vax73
+MATCH    Q.EDTNUM2 R4A vs vax73
+MATCH    Q.EDTNUM2 R4B vs vax73
+MATCH    Q.EDTNUM2 R4C vs vax73
+MATCH    Q.EDTNUM2 R4D vs vax73
+MATCH    Q.EDTNUM2 R5 vs vax73
+MATCH    Q.EDTNUM2 R6 vs vax73
+MATCH    Q.EDTNUM2 R7 vs vax73
+MATCH    RC.ALL C1 vs vax73
+MATCH    RC.ALL C2 vs vax73
+MATCH    RC.ALL A vs vax73
+MATCH    RC.ALL N vs vax73
+MATCH    RC.ALL U vs vax73
+MATCH    RC.ALL E vs vax73
+MATCH    RC.ALL A2 vs vax73
+MATCH    RC.RECALL C1 vs vax73
+MATCH    RC.RECALL C2 vs vax73
+MATCH    RC.RECALL U1 vs vax73
+MATCH    RC.RECALL U2 vs vax73
+MATCH    RC.RECALL DN vs vax73
+MATCH    RC.RECALL R1 vs vax73
+MATCH    RC.RECALL B vs vax73
+MATCH    RC.RECALL R2 vs vax73
+MATCH    RD.EOF R vs vax73
+MATCH    RD.EOF Z vs vax73
+MATCH    RD.NOECHO N vs vax73
+MATCH    RD.NOECHO T vs vax73
+MATCH    RD.NOECHO E vs vax73
+MATCH    RD.PROMPT R vs vax73
+MATCH    RD.PROMPT T vs vax73
+MATCH    RD.PROMPT S vs vax73
+MATCH    RD.PROMPT I vs vax73
+MATCH    RD.PROMPT J vs vax73
+MATCH    RD.PROMPT K vs vax73
+MATCH    RD.TIMED W vs vax73
+MATCH    RD.TIMED R2 vs vax73
+MATCH    RD.TIMED W2 vs vax73
+MATCH    RD.TIMED S vs vax73
+MATCH    TA.CTRLX C vs vax73
+MATCH    TA.CTRLX T vs vax73
+MATCH    TA.CTRLX X vs vax73
+MATCH    TA.CTRLX D vs vax73
+MATCH    TA.CTRLX R vs vax73
+MATCH    TA.LOGIN W vs vax73
+MATCH    TA.USERNAME U vs vax73
+MATCH    TA.WAIT C vs vax73
+MATCH    TA.WAIT T vs vax73
+MATCH    TA.WAIT Q vs vax73
+MATCH    TA.WAIT D vs vax73
+MATCH    TA.WAIT R vs vax73
+MATCH    TA.WAIT.CR C vs vax73
+MATCH    TA.WAIT.CR T vs vax73
+MATCH    TA.WAIT.CR Q vs vax73
+MATCH    TA.WAIT.CR D vs vax73
+MATCH    WRAP.LONG T vs vax73
+MATCH    WRAP.LONG X vs vax73
+MATCH    WRAP.LONG U vs vax73
+== keystroke oracle: 371 steps -- 367 match, 4 differ, 0 missing ==
+ksdiff: 4/371 steps differ from real OpenVMS, 4 known; gate OK

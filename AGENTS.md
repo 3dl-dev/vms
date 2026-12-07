@@ -125,7 +125,11 @@ accepted.
   meaningless runs. Heavy legs (release cuts, the full executive negctl, Alpha cc1/C++ self-host, the
   keystroke oracle) are tiered: the queue runs each when your change touches its area (negctl: only the
   touched facilities, fail-closed to all on an unmapped path), and the nightly plus the pre-tag verify
-  (`tools/ci/pre_tag_verify.py`) run all of them. Use `tools/ci/fast.sh` for the local loop.
+  (`tools/ci/pre_tag_verify.py`) run all of them. Use `tools/ci/fast.sh` for the local loop --
+  and `tools/ci/fast.sh --host-parity --no-fixtures --no-qemu` before pushing anything that
+  touches `src/` or `tests/`: it runs the host leg inside ubuntu:26.04, the CI runner generation,
+  whose gcc errors by default on warning classes the host toolchain cannot even see (rd vms-2f1;
+  four latent-on-main reds landed one PR at a time before the lane existed).
 - **A red on main is bisected and reverted by the red-main bot** (`tools/ci/red_main_bot.py`), after one
   re-run to rule out an infra flake; the revert PR names the culprit commit. Fix forward only if the
   revert is wrong.

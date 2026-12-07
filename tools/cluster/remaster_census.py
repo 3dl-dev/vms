@@ -121,21 +121,38 @@ def pair_one_capture(path):
 
 CAPTURE_SUFFIXES = ('.pcap', '.pcap.gz')
 
+# Captures kept OUT of the census corpus (rd vms-9352). The aborted-fire
+# capture vms-ci6-evac-20261206/ci6evac-021920 is incident evidence, not
+# protocol corpus: its OVMX member ran pre-#2094 firmware that emitted
+# end-of-records with ZERO directory-hash cells (the LOCKMGRERR bugcheck
+# its README documents), its transactions are partial by construction --
+# VAX2 died mid-stream -- and its wire file's basename collides with the
+# run16 capture's ('wire.pcap.gz'), which per-capture keyings conflate.
+# The evidence value stays in the README, timeline, grade and console
+# logs -- none of which is a census input. Anchored on the directory
+# name; the why lives here, the way the symbol-scan gate's exclusion
+# list carries its reasons.
+EXCLUDED_CAPTURE_DIRS = ('vms-ci6-evac-20261206',)
+
 
 def walk_inputs(args):
     """Expand files and directories into a sorted list of capture paths.
 
     Both `.pcap` and `.pcap.gz` (rd vms-e80): a capture does not stop being
-    evidence because it was compressed to fit in the repository.
+    evidence because it was compressed to fit in the repository. Captures
+    under EXCLUDED_CAPTURE_DIRS are out of the corpus for every caller
+    root -- the exclusion is corpus policy, not caller policy.
     """
     out = []
     for a in args:
         if os.path.isdir(a):
-            for root, _dirs, files in os.walk(a):
+            for root, dirs, files in os.walk(a):
+                dirs[:] = [d for d in dirs if d not in EXCLUDED_CAPTURE_DIRS]
                 out += [os.path.join(root, f) for f in files
                         if f.endswith(CAPTURE_SUFFIXES)]
         elif a.endswith(CAPTURE_SUFFIXES):
-            out.append(a)
+            if not set(a.split(os.sep)) & set(EXCLUDED_CAPTURE_DIRS):
+                out.append(a)
     return sorted(out)
 
 

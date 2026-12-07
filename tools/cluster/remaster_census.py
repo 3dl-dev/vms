@@ -132,7 +132,15 @@ CAPTURE_SUFFIXES = ('.pcap', '.pcap.gz')
 # logs -- none of which is a census input. Anchored on the directory
 # name; the why lives here, the way the symbol-scan gate's exclusion
 # list carries its reasons.
-EXCLUDED_CAPTURE_DIRS = ('vms-ci6-evac-20261206',)
+# The Dec-7 vms-194(e) release-fire capture is incident evidence the same
+# way: its frames are what the (e) ruling proved (the proxy DEQ's zero
+# cells, the 0xf9 exchange, the e09-shaped op-04 removals), driven by lab
+# instruments (RMPDEQ/DLMENQ) with boot-rebuild noise around them. Counting
+# it skewed every pinned census figure -- PR #2100's CI selftests went red
+# (late-grant +53, F11B sub-lock +53, distinct names +2, OVMX F11B root
+# 57->184) -- and the numbers the ruling cites live in the capture's own
+# census-v194e5.txt, which is where this doctrine keeps them.
+EXCLUDED_CAPTURE_DIRS = ('vms-ci6-evac-20261206', 'vms-194-e-fire-20261207')
 
 
 def walk_inputs(args):

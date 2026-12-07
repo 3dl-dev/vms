@@ -1,0 +1,241 @@
+$ ! CI6EVAC-BEGIN ci6evac-021920
+$ WRITE SYS$OUTPUT "CI6Q Q=",F$GETSYI("CLUSTER_QUORUM")," V=",F$GETSYI("CLUSTER_VOTES")," N=",F$GETSYI("CLUSTER_NODES")
+CI6Q Q=3 V=4 N=3
+$ SET DEFAULT SYS$LOGIN
+$ MACRO EVPROBE
+$ LINK EVPROBE
+$ EVPROBE :== $SYS$LOGIN:EVPROBE.EXE
+$ DIRECTORY/SIZE SYS$LOGIN:EVPROBE.EXE
+
+Directory SYS$SYSROOT:[SYSMGR]
+
+EVPROBE.EXE;1              6
+
+Total of 1 file, 6 blocks.
+$ WRITE SYS$OUTPUT "CI6CLK PRE VAX2 ",F$TIME()
+CI6CLK PRE VAX2  6-DEC-2026 02:22:49.88
+$ SET TIME=06-DEC-2026:02:22:50.15
+$ WRITE SYS$OUTPUT "CI6CLK ALIGN VAX2 ",F$TIME()
+CI6CLK ALIGN VAX2  6-DEC-2026 02:22:53.28
+$ WRITE SYS$OUTPUT "CI6CLK PREEVAC VAX2 ",F$TIME()
+CI6CLK PREEVAC VAX2  6-DEC-2026 02:25:24.21
+$ EVPROBE
+EVPROBE:  6-DEC-2026 02:26:50.28 $ENQW EX NOQUEUE EVAC$WORKLOAD R0=000009B8 %SYSTEM-W-NOTQUEUED, request not queued
+$ 
+
+SHUTDOWN message on VAX2 from user SYSTEM at _VAX1$OPA0:   02:27:35
+VAX1 will shut down in 0 minutes; back up later.  Please log off node VAX1.
+CI6-EVACUATION
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.48  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:35.67)
+Message from user INTERnet on VAX1
+INTERnet ACP NOLISTEN Process creation success: Service - FTP
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.48  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:35.71)
+Message from user INTERnet on VAX1
+INTERnet ACP Error during process startup, Nolisten Service Disabled - FTP Server 
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.48  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:35.71)
+Message from user INTERnet on VAX1
+INTERnet ACP Deactivate FTP Server 
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.90  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:36.12)
+Message from user DECNET on VAX1
+DECnet shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:38.86  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:38.81)
+Message from user AUDIT$SERVER on VAX1
+Security alarm (SECURITY) and security audit (SECURITY) on VAX1, system id: 1025
+Auditable event:          Audit server shutting down
+Event time:                6-DEC-2026 02:27:38.81
+PID:                      2020021E        
+Username:                 SYSTEM          
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.10  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:39.26)
+Message from user SYSTEM on VAX1
+%SECSRV-I-CIASHUTDOWN, breakin detection and evasion processing is shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.10  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:39.26)
+Message from user SYSTEM on VAX1
+%SECSRV-I-PROXYSHUTDOWN, proxy processing is shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.27  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:39.41)
+Message from user SYSTEM on VAX1
+_VAX1$OPA0:, VAX1 shutdown was requested by the operator.
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.29  %%%%%%%%%%%
+Operator _VAX1$OPA0: has been disabled, username SYSTEM
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.72  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:39.69)
+Message from user SYSTEM on VAX1
+%SECSRV-I-SERVERSHUTDOWN, security server shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:47.97  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:47.88)
+02:27:47.88 Node VAX1 (csid 00010001) proposed modification of quorum or quorum disk membership
+
+$ 
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:47.97  %%%%%%%%%%%    (from node VAX1   at  6-DEC-2026 02:27:47.88)
+02:27:47.88 Node VAX1 (csid 00010001) completed VAXcluster state transition
+
+$ 
+
+**** Fatal BUG CHECK, version = V7.3     LOCKMGRERR, Error detected by Lock Manager
+
+    Crash CPU: 00        Primary CPU: 00
+
+    Active/available CPU masks: 00000001/00000001
+
+    Current process = NULL
+
+    Register dump
+
+	R0 = 00000000
+	R1 = 00000000
+	R2 = 879DB1E0
+	R3 = 879E7880
+	R4 = 879DB208
+	R5 = 00000000
+	R6 = 00000000
+	R7 = 00000034
+	R8 = 87920700
+	R9 = 7FFB0880
+	R10= 7FFB093E
+	R11= 7FFB090A
+	AP = 7FF63F58
+	FP = 7FF63F34
+	SP = 888DAD60
+	PC = 87BC5EC4
+	PSL= 04080004
+
+    Kernel/interrupt/boot stack
+
+	888DAD68  87BC5201
+	888DAD6C  879E7880
+	888DAD70  87912497
+	888DAD74  879FD800
+	888DAD78  8791DD80
+	888DAD7C  879130D5
+	888DAD80  879DB1C0
+	888DAD84  879FE924
+	888DAD88  00000000
+	888DAD8C  87920718
+	888DAD90  87913B07
+	888DAD94  87913165
+	888DAD98  87920718
+	888DAD9C  888D8210
+	888DADA0  00000034
+	888DADA4  00003778
+	888DADA8  7FFB0880
+	888DADAC  7FFB093E
+	888DADB0  7FFB090A
+	888DADB4  7FF63F58
+	888DADB8  8712BE91
+	888DADBC  0000000C
+	888DADC0  00000000
+	888DADC4  00000009
+	888DADC8  00000006
+	888DADCC  870B4AE0
+	888DADD0  870B4AE0
+	888DADD4  00000000
+	888DADD8  00000000
+	888DADDC  870ADDB4
+	888DADE0  04C30004
+	888DADE4  00000000
+	888DADE8  00000009
+	888DADEC  888D8000
+	888DADF0  879F9640
+	888DADF4  88D5B400
+	888DADF8  0000C6E8
+	888DADFC  870ADFA1
+
+
+    Loaded images 
+
+TCPIP$PROXY_SERVICES                   86BA6200 86BAF600
+TCPIP$INTERNET_SERVICES                86BF7200 86D06800
+[SYSMSG]SYSMSG.EXE                     86EED200 86F33C00
+[SYS$LDR]SYSLDR_DYN.EXE                87132A00 87134A00
+[SYS$LDR]DDIF$RMS_EXTENSION.EXE        87134E00 87136000
+[SYS$LDR]RECOVERY_UNIT_SERVICES.EXE    87136200 87136A00
+[SYS$LDR]RMS.EXE                       86F33E00 86F60800
+SYS$NTA.EXE                            86FA9400 86FA9600
+VAXCLUSTER_CACHE.EXE                   86FA9A00 86FAE600
+SYS$NETWORK_SERVICES.EXE               86FAEC00 86FAEE00
+SYS$UTC_SERVICES.EXE                   86FAF400 86FB0200
+SYS$TRANSACTION_SERVICES.EXE           86FB0800 86FBE600
+SYS$IPC_SERVICES.EXE                   86FBEA00 86FDCA00
+CPULOA.EXE                             86FDCC00 86FE2000
+LMF$GROUP_TABLE.EXE                    86FE4400 86FE5E00
+SYSLICENSE.EXE                         86FE6200 86FE9400
+F11BXQP.EXE                            86FE9800 87009000
+SNAPSHOT_SERVICES.EXE                  87009800 8700A400
+SYSGETSYI.EXE                          8700AA00 8700CA00
+SYSDEVICE.EXE                          8700CE00 8700F800
+MESSAGE_ROUTINES.EXE                   8700FE00 87016000
+EXCEPTION.EXE                          87026600 87030E00
+LOGICAL_NAMES.EXE                      87031600 87054E00
+SECURITY.EXE                           87055800 8705F200
+LOCKING.EXE                            8705FA00 87066800
+PAGE_MANAGEMENT.EXE                    87067200 87071200
+WORKING_SET_MANAGEMENT.EXE             8708E000 87093E00
+IMAGE_MANAGEMENT.EXE                   87094800 87097E00
+EVENT_FLAGS_AND_ASTS.EXE               87098400 8709A600
+IO_ROUTINES.EXE                        8709B000 870AB600
+PROCESS_MANAGEMENT.EXE                 870AD000 870BAA00
+ERRORLOG.EXE                           87124200 87124E00
+PRIMITIVE_IO.EXE                       87125400 87126600
+SYSTEM_SYNCHRONIZATION_UNI.EXE         87126A00 8712AE00
+SYSTEM_PRIMITIVES_MIN.EXE              8712B400 8712F200
+
+
+    Primary CPU database = 888D8000
+
+    Crash CPU database = 888D8000
+
+
+<-I- SAVEDUMP (in SYSGEN) not set to protect dump in PAGEFILE.SYS>
+
+**** Starting memory dump, writing dump to unit number 0 
+
+
+**** Dump file too short for full dump, attempting subset dump
+
+    Header and error log buffers dumped...
+    SPT & GPT dumped...
+    System space dumped...
+    Global pages dumped...
+    AUDIT_SERVER dumped...
+    NETACP dumped...
+    REMACP dumped...
+    CONFIGURE dumped...
+    SYSTEM dumped...
+    QUEUE_MANAGER dumped...
+    CLUSTER_SERVER dumped...
+    LANACP dumped...
+    IPCACP dumped...
+    ERRFMT dumped...
+    CACHE_SERVER dumped...
+    OPCOM dumped...
+    JOB_CONTROL dumped...
+    SECURITY_SERVER dumped...
+    SMISERVER dumped...
+    TP_SERVER dumped...
+    TCPIP$INETACP dumped...
+    TCPIP$FTP_1 dumped...
+
+**** Memory dump complete, dump written  to PAGEFILE.SYS, to unit number 0 
+
+	SYSTEM SHUTDOWN COMPLETE - use console to halt system
+Infinite loop, PC: 86FAB4D3 (BRB 86FAB4D3)
+sim> 

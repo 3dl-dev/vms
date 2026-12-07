@@ -1,0 +1,8 @@
+capture: /home/baron/projects/vms/.worktrees/evac-fire/tests/lab/captures/vms-ci6-evac-20261206/ci6evac-021920; EVAC.DAT from vax2.log dump, 0 records
+setup: PASS -- every node clock within 0.30 s of the pod clock: PRE VAX1 +0.27 s (+-0.01); ALIGN VAX1 -0.01 s (+-0.01); PRE VAX2 -0.04 s (+-0.03); ALIGN VAX2 +0.03 s (+-0.02); PRE OVMXE -1.54 s (+-0.01); ALIGN OVMXE +0.00 s (+-0.01); PREEVAC VAX1 +0.01 s (+-0.03); PREEVAC VAX2 +0.03 s (+-0.04); PREEVAC OVMXE +0.01 s (+-0.01)
+C1 FAIL: no EVAC.DAT records in the capture
+C2 FAIL: VAX2 never reported VAX1 removed from the cluster
+C3 FAIL: no VAX1 records to continue from
+C4 FAIL: probe at  6-DEC-2026 02:26:50.28 is outside OVMXE's hold window
+C5 FAIL: 2 console line(s) match the bugcheck/quorum grep, first: vax2: **** Fatal BUG CHECK, version = V7.3     LOCKMGRERR, Error detected by Lock Manager
+VERDICT: FAIL (criteria 1,2,3,4,5)

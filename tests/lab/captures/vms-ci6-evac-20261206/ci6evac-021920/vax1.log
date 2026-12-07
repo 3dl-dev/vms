@@ -1,0 +1,182 @@
+$ ! CI6EVAC-BEGIN ci6evac-021920
+$ WRITE SYS$OUTPUT "CI6V VOTES=",F$GETSYI("VOTES")
+CI6V VOTES=1
+$ SET DEFAULT SYS$LOGIN
+$ MACRO EVACWL
+%MACRO-I-GENINFO, Generated INFO: RMS BLOCK NOT LONGWORD ALIGNED;
+%MACRO-I-GENINFO, Generated INFO: RMS BLOCK NOT LONGWORD ALIGNED;
+$ LINK EVACWL
+$ EVACWL :== $SYS$LOGIN:EVACWL.EXE
+$ DIRECTORY/SIZE SYS$LOGIN:EVACWL.EXE
+
+Directory SYS$SYSROOT:[SYSMGR]
+
+EVACWL.EXE;1               8
+
+Total of 1 file, 8 blocks.
+$ DISMOUNT/CLUSTER $2$DUA1:
+%DISM-W-RMTDSMFAIL, _$2$DUA1: failed to dismount on node OVMXE
+-SYSTEM-W-NOSUCHDEV, no such device available
+%DISM-W-RMTDSMFAIL, _$2$DUA1: failed to dismount on node OVMXE
+-SYSTEM-W-NOSUCHDEV, no such device available
+%DISM-W-DSMCLUFAIL, dismount/cluster failed on one or more nodes in the cluster
+$ MOUNT/CLUSTER $2$DUA1: VAX1DATA
+%MOUNT-I-MOUNTED, VAX1DATA mounted on _$2$DUA1: (VAX1)
+$ CREATE/DIRECTORY $2$DUA1:[CI6E12060219]
+$ DEFINE/SYSTEM EVAC$DATA $2$DUA1:[CI6E12060219]
+$ SHOW DEVICE $2$DUA1:
+
+Device                  Device           Error    Volume         Free  Trans Mnt
+ Name                   Status           Count     Label        Blocks Count Cnt
+$2$DUA1:        (VAX1)  Mounted              0  VAX1DATA       2830320     1   2
+$ WRITE SYS$OUTPUT "CI6CLK PRE VAX1 ",F$TIME()
+CI6CLK PRE VAX1  6-DEC-2026 02:22:46.72
+$ SET TIME=06-DEC-2026:02:22:46.61
+$ WRITE SYS$OUTPUT "CI6CLK ALIGN VAX1 ",F$TIME()
+CI6CLK ALIGN VAX1  6-DEC-2026 02:22:49.72
+$ SPAWN/NOWAIT/PROCESS=EVACVAX1/OUTPUT=SYS$LOGIN:VAX1WL.LOG EVACWL
+%DCL-S-SPAWNED, process EVACVAX1 spawned
+$ SHOW SYSTEM
+OpenVMS V7.3  on node VAX1   6-DEC-2026 02:25:13.71  Uptime  0 07:15:42
+  Pid    Process Name    State  Pri      I/O       CPU       Page flts  Pages
+20200201 SWAPPER         HIB     16        0   0 00:00:00.05         0      0   
+20200206 CLUSTER_SERVER  HIB     12       11   0 00:00:00.02       207    326   
+20200207 CONFIGURE       HIB      9       11   0 00:00:00.23       129    205   
+20200208 LANACP          HIB     13       58   0 00:00:00.04       412    746   
+2020020A IPCACP          HIB     10        7   0 00:00:00.01        97    183   
+2020020B ERRFMT          HIB      8      225   0 00:00:00.03       149    227   
+2020020C CACHE_SERVER    HIB     16        9   0 00:00:00.00        83    141   
+2020020D OPCOM           HIB      7      197   0 00:00:00.16       345    182   
+2020020E AUDIT_SERVER    HIB     10       67   0 00:00:00.29       546    824   
+2020020F JOB_CONTROL     HIB     10       55   0 00:00:00.01       243    402   
+20200210 QUEUE_MANAGER   HIB     10       51   0 00:00:00.07       748   1124   
+20200211 SECURITY_SERVER HIB     10       28   0 00:00:00.64      1969   1178   
+20200212 SMISERVER       HIB      9       36   0 00:00:00.04       333    602   
+20200213 TP_SERVER       HIB      8     1745   0 00:00:00.49       202    323   
+20200214 NETACP          HIB     10       29   0 00:00:00.05       161    378   
+20200215 EVL             HIB      6       55   0 00:00:00.06       398    560  N
+20200216 REMACP          HIB      8        8   0 00:00:00.03        86     62   
+20200217 TCPIP$INETACP   HIB     10       49   0 00:00:00.03       294    237   
+20200218 TCPIP$FTP_1     LEF     10      195   0 00:00:00.19      2346    812  N
+2020021E SYSTEM          CUR      7      670   0 00:00:01.84      8584    455   
+20200221 EVACVAX1        HIB      5      451   0 00:00:00.02       286    291  S
+$ DIRECTORY/SIZE=ALL $2$DUA1:[CI6E12060219]EVAC.DAT
+
+Directory $2$DUA1:[CI6E12060219]
+
+EVAC.DAT;1                17/33     
+
+Total of 1 file, 17/33 blocks.
+$ WRITE SYS$OUTPUT "CI6CLK PREEVAC VAX1 ",F$TIME()
+CI6CLK PREEVAC VAX1  6-DEC-2026 02:25:24.01
+$ STOP EVACVAX1
+$ DISMOUNT/CLUSTER $2$DUA1:
+%DISM-W-RMTDSMFAIL, _$2$DUA1: failed to dismount on node OVMXE
+-SYSTEM-W-NOSUCHDEV, no such device available
+%DISM-W-RMTDSMFAIL, _$2$DUA1: failed to dismount on node OVMXE
+-SYSTEM-W-NOSUCHDEV, no such device available
+%DISM-W-DSMCLUFAIL, dismount/cluster failed on one or more nodes in the cluster
+$ SHOW DEVICE $2$DUA1:
+
+Device                  Device           Error    Volume         Free  Trans Mnt
+ Name                   Status           Count     Label        Blocks Count Cnt
+$2$DUA1:        (VAX1)  Online               0
+$ @SYS$SYSTEM:SHUTDOWN
+
+
+        SHUTDOWN -- Perform an Orderly System Shutdown
+                    on node VAX1
+
+How many minutes until final shutdown [0]: 0
+Reason for shutdown [Standalone]: CI6-EVACUATION
+Do you want to spin down the disk volumes [NO]? NO
+Do you want to invoke the site-specific shutdown procedure [YES]? NO
+Should an automatic system reboot be performed [NO]? NO
+When will the system be rebooted [later]: 
+Shutdown options (enter as a comma-separated list):
+ REMOVE_NODE         Remaining nodes in the cluster should adjust quorum
+ CLUSTER_SHUTDOWN    Entire cluster is shutting down
+ REBOOT_CHECK        Check existence of basic system files
+ SAVE_FEEDBACK       Save AUTOGEN feedback information from this boot
+ DISABLE_AUTOSTART   Disable autostart queues
+
+Shutdown options [NONE]: REMOVE_NODE
+
+%SHUTDOWN-I-OPERATOR, this terminal is now an operator's console
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.12  %%%%%%%%%%%
+Operator status for operator _VAX1$OPA0:
+CENTRAL, PRINTER, TAPES, DISKS, DEVICES, CARDS, NETWORK, CLUSTER, SECURITY,
+LICENSE, OPER1, OPER2, OPER3, OPER4, OPER5, OPER6, OPER7, OPER8, OPER9, OPER10,
+OPER11, OPER12
+
+%SHUTDOWN-I-DISLOGINS, interactive logins will now be disabled
+%SET-I-INTSET, login interactive limit = 0, current interactive value = 1
+%SHUTDOWN-I-SHUTNET, the DECnet network will now be shut down
+%SHUTDOWN-I-STOPQUEUES, the queues on this node will now be stopped
+
+SHUTDOWN message on VAX1 from user SYSTEM at _VAX1$OPA0:   02:27:35
+VAX1 will shut down in 0 minutes; back up later.  Please log off node VAX1.
+CI6-EVACUATION
+
+1 terminal has been notified on VAX1.
+1 terminal has been notified on VAX2.
+
+%SHUTDOWN-I-STOPUSER, all user processes will now be stopped
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.67  %%%%%%%%%%%
+Message from user INTERnet on VAX1
+INTERnet ACP NOLISTEN Process creation success: Service - FTP
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.71  %%%%%%%%%%%
+Message from user INTERnet on VAX1
+INTERnet ACP Error during process startup, Nolisten Service Disabled - FTP Server 
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:35.71  %%%%%%%%%%%
+Message from user INTERnet on VAX1
+INTERnet ACP Deactivate FTP Server 
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:36.12  %%%%%%%%%%%
+Message from user DECNET on VAX1
+DECnet shutting down
+
+%SHUTDOWN-I-STOPAUDIT, the security auditing subsystem will now be shut down
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:38.81  %%%%%%%%%%%
+Message from user AUDIT$SERVER on VAX1
+Security alarm (SECURITY) and security audit (SECURITY) on VAX1, system id: 1025
+Auditable event:          Audit server shutting down
+Event time:                6-DEC-2026 02:27:38.81
+PID:                      2020021E        
+Username:                 SYSTEM          
+
+%SHUTDOWN-I-STOPSMISRV, the SMI server will now be shut down
+%SHUTDOWN-I-STOPSECSRV, the security server will now be shut down
+%SHUTDOWN-I-REMOVE, all installed images will now be removed
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.26  %%%%%%%%%%%
+Message from user SYSTEM on VAX1
+%SECSRV-I-CIASHUTDOWN, breakin detection and evasion processing is shutting down
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.26  %%%%%%%%%%%
+Message from user SYSTEM on VAX1
+%SECSRV-I-PROXYSHUTDOWN, proxy processing is shutting down
+
+%SHUTDOWN-I-DISMOUNT, all volumes will now be dismounted
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.41  %%%%%%%%%%%
+Message from user SYSTEM on VAX1
+_VAX1$OPA0:, VAX1 shutdown was requested by the operator.
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.42  %%%%%%%%%%%
+Logfile was closed by operator _VAX1$OPA0:
+Logfile was VAX1::SYS$SYSROOT:[SYSMGR]OPERATOR.LOG;61
+
+%%%%%%%%%%%  OPCOM   6-DEC-2026 02:27:39.42  %%%%%%%%%%%
+Operator _VAX1$OPA0: has been disabled, username SYSTEM
+
+%CNXMAN,  proposing modification of quorum or quorum disk membership
+%CNXMAN,  completing VAXcluster state transition
+%CNXMAN,  lost connection to system VAX2
+%CNXMAN,  timed-out lost connection to system VAX2
+%CNXMAN,  proposing reconfiguration of the VAXcluster
+%CNXMAN,  removed from VAXcluster system VAX2
+%CNXMAN,  completing VAXcluster state transition
+	SYSTEM SHUTDOWN COMPLETE - use console to halt system
+Infinite loop, PC: 86FAB4D3 (BRB 86FAB4D3)
+sim> 

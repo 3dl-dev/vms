@@ -1,0 +1,3 @@
+02:13:44 T0 ci6evac-021344 on pod vaxlab-3; OVMX node OVMXE; data directory [CI6E12060213]; volume VAX1DATA = VAX1 $2$DUA1: (shared=0); capture /home/baron/projects/vms/.worktrees/evac-fire/tests/lab/tools/../captures/vms-ci6-evac-20261206/ci6evac-021344
+02:14:02 PRECHECK Q=3 V=4 N=3, VAX1 VOTES 1: survivors keep 3 >= 3
+02:14:03 ABORT: FTP EVACWL.MAR

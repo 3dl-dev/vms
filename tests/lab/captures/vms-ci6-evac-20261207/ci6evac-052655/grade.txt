@@ -1,0 +1,8 @@
+capture: /home/baron/projects/vms/.worktrees/evac-fire/tests/lab/tools/../captures/vms-ci6-evac-20261207/ci6evac-052655; EVAC.DAT from vax2.log dump, 228 records
+setup: PASS -- every node clock within 0.30 s of the pod clock: PRE VAX1 +0.28 s (+-0.03); ALIGN VAX1 +0.05 s (+-0.03); PRE VAX2 +0.92 s (+-0.03); ALIGN VAX2 +0.06 s (+-0.03); PRE OVMXE -0.78 s (+-0.01); ALIGN OVMXE +0.01 s (+-0.01); PREEVAC VAX1 +0.04 s (+-0.03); PREEVAC VAX2 +0.05 s (+-0.03); PREEVAC OVMXE +0.01 s (+-0.01)
+C1 PASS: VAX1 wrote seq 1..136; OVMXE standby held NL behind it
+C2 PASS: STOP EVACVAX1, then SHUTDOWN REMOVE_NODE; VAX2 removed VAX1
+C3 PASS: VAX1 seq 136 (05:32:58.20) -> OVMXE seq 137 (05:33:55.19) .. 228
+C4 PASS: VAX2 EX/NOQUEUE at 05:34:24.76 -> %X000009B8 %SYSTEM-W-NOTQUEUED, request not queued
+C5 PASS: 0 bugcheck/quorum lines; VAX2 Q=2 V=3; EVAC.DAT seq 1..228 contiguous
+VERDICT: PASS

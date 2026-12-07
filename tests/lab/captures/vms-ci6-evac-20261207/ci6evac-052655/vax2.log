@@ -1,0 +1,380 @@
+$ ! CI6EVAC-BEGIN ci6evac-052655
+$ WRITE SYS$OUTPUT "CI6Q Q=",F$GETSYI("CLUSTER_QUORUM")," V=",F$GETSYI("CLUSTER_VOTES")," N=",F$GETSYI("CLUSTER_NODES")
+CI6Q Q=3 V=4 N=3
+$ SET DEFAULT SYS$LOGIN
+$ MACRO EVPROBE
+$ LINK EVPROBE
+$ EVPROBE :== $SYS$LOGIN:EVPROBE.EXE
+$ DIRECTORY/SIZE SYS$LOGIN:EVPROBE.EXE
+
+Directory SYS$SYSROOT:[SYSMGR]
+
+EVPROBE.EXE;2              6
+EVPROBE.EXE;1              6
+
+Total of 2 files, 12 blocks.
+$ WRITE SYS$OUTPUT "CI6CLK PRE VAX2 ",F$TIME()
+CI6CLK PRE VAX2  7-DEC-2026 05:30:25.42
+$ SET TIME=07-DEC-2026:05:30:24.71
+$ WRITE SYS$OUTPUT "CI6CLK ALIGN VAX2 ",F$TIME()
+CI6CLK ALIGN VAX2  7-DEC-2026 05:30:27.86
+$ WRITE SYS$OUTPUT "CI6CLK PREEVAC VAX2 ",F$TIME()
+CI6CLK PREEVAC VAX2  7-DEC-2026 05:32:58.77
+$ EVPROBE
+EVPROBE:  7-DEC-2026 05:34:24.76 $ENQW EX NOQUEUE EVAC$WORKLOAD R0=000009B8 %SYSTEM-W-NOTQUEUED, request not queued
+$ 
+
+SHUTDOWN message on VAX2 from user SYSTEM at _VAX1$OPA0:   05:35:09
+VAX1 will shut down in 0 minutes; back up later.  Please log off node VAX1.
+CI6-EVACUATION
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:09.78  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:09.85)
+Message from user INTERnet on VAX1
+INTERnet ACP NOLISTEN Process creation success: Service - FTP
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:09.79  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:09.86)
+Message from user INTERnet on VAX1
+INTERnet ACP Error during process startup, Nolisten Service Disabled - FTP Server 
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:09.79  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:09.86)
+Message from user INTERnet on VAX1
+INTERnet ACP Deactivate FTP Server 
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:10.48  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:10.56)
+Message from user DECNET on VAX1
+DECnet shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:15.95  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:15.92)
+Message from user AUDIT$SERVER on VAX1
+Security alarm (SECURITY) and security audit (SECURITY) on VAX1, system id: 1025
+Auditable event:          Audit server shutting down
+Event time:                7-DEC-2026 05:35:15.92
+PID:                      2020021C        
+Username:                 SYSTEM          
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:15.99  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:16.18)
+Message from user SYSTEM on VAX1
+_VAX1$OPA0:, VAX1 shutdown was requested by the operator.
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:15.99  %%%%%%%%%%%
+Operator _VAX1$OPA0: has been disabled, username SYSTEM
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:16.40  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:16.64)
+Message from user SYSTEM on VAX1
+%SECSRV-I-CIASHUTDOWN, breakin detection and evasion processing is shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:16.40  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:16.64)
+Message from user SYSTEM on VAX1
+%SECSRV-I-PROXYSHUTDOWN, proxy processing is shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:16.56  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:17.04)
+Message from user SYSTEM on VAX1
+%SECSRV-I-SERVERSHUTDOWN, security server shutting down
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:24.96  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:24.94)
+05:35:24.94 Node VAX1 (csid 00010001) proposed modification of quorum or quorum disk membership
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:24.96  %%%%%%%%%%%    (from node VAX1   at  7-DEC-2026 05:35:24.94)
+05:35:24.94 Node VAX1 (csid 00010001) completed VAXcluster state transition
+
+$ 
+%CNXMAN,  lost connection to system VAX1
+%CNXMAN,  timed-out lost connection to system VAX1
+%CNXMAN,  proposing reconfiguration of the VAXcluster
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:26.98  %%%%%%%%%%%
+05:35:26.98 Node VAX2 (csid 00010002) lost connection to node VAX1
+
+$ 
+%CNXMAN,  removed from VAXcluster system VAX1
+%CNXMAN,  completing VAXcluster state transition
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:26.98  %%%%%%%%%%%
+05:35:26.98 Node VAX2 (csid 00010002) timed-out lost connection to node VAX1
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:26.98  %%%%%%%%%%%
+05:35:26.98 Node VAX2 (csid 00010002) proposed reconfiguration of the VAXcluster
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:26.98  %%%%%%%%%%%
+05:35:26.98 Node VAX1 (csid 00010001) has been removed from the VAXcluster
+
+$ 
+%%%%%%%%%%%  OPCOM   7-DEC-2026 05:35:26.99  %%%%%%%%%%%
+05:35:26.98 Node VAX2 (csid 00010002) completed VAXcluster state transition
+
+$ WRITE SYS$OUTPUT "Q=",F$GETSYI("CLUSTER_QUORUM")," V=",F$GETSYI("CLUSTER_VOTES")," N=",F$GETSYI("CLUSTER_NODES")
+Q=2 V=3 N=2
+$ SHOW CLUSTER
+View of Cluster from system ID 1026  node: VAX2                                                                 7-DEC-2026 05:35:39
++-------------------+---------+
+|      SYSTEMS      | MEMBERS |
++--------+----------+---------+
+|  NODE  | SOFTWARE |  STATUS |
++--------+----------+---------+
+| VAX2   | VMS V7.3 | MEMBER  |
+| VAX1   | VMS V7.3 | BRK_NON |
+| OVMXE  | VMX V0.7 | MEMBER  |
++--------+----------+---------+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$ MOUNT $2$DUA1: VAX1DATA
+%MOUNT-I-MOUNTED, VAX1DATA mounted on _$2$DUA1: (VAX2)
+$ TYPE $2$DUA1:[CI6E12070526]EVAC.DAT
+VAX1             538968606         1 7-DEC-2026 05:30:43.20     
+VAX1             538968606         2 7-DEC-2026 05:30:44.20     
+VAX1             538968606         3 7-DEC-2026 05:30:45.20     
+VAX1             538968606         4 7-DEC-2026 05:30:46.20     
+VAX1             538968606         5 7-DEC-2026 05:30:47.20     
+VAX1             538968606         6 7-DEC-2026 05:30:48.20     
+VAX1             538968606         7 7-DEC-2026 05:30:49.20     
+VAX1             538968606         8 7-DEC-2026 05:30:50.20     
+VAX1             538968606         9 7-DEC-2026 05:30:51.20     
+VAX1             538968606        10 7-DEC-2026 05:30:52.20     
+VAX1             538968606        11 7-DEC-2026 05:30:53.20     
+VAX1             538968606        12 7-DEC-2026 05:30:54.20     
+VAX1             538968606        13 7-DEC-2026 05:30:55.20     
+VAX1             538968606        14 7-DEC-2026 05:30:56.20     
+VAX1             538968606        15 7-DEC-2026 05:30:57.20     
+VAX1             538968606        16 7-DEC-2026 05:30:58.20     
+VAX1             538968606        17 7-DEC-2026 05:30:59.20     
+VAX1             538968606        18 7-DEC-2026 05:31:00.20     
+VAX1             538968606        19 7-DEC-2026 05:31:01.20     
+VAX1             538968606        20 7-DEC-2026 05:31:02.20     
+VAX1             538968606        21 7-DEC-2026 05:31:03.20     
+VAX1             538968606        22 7-DEC-2026 05:31:04.20     
+VAX1             538968606        23 7-DEC-2026 05:31:05.20     
+VAX1             538968606        24 7-DEC-2026 05:31:06.20     
+VAX1             538968606        25 7-DEC-2026 05:31:07.20     
+VAX1             538968606        26 7-DEC-2026 05:31:08.20     
+VAX1             538968606        27 7-DEC-2026 05:31:09.20     
+VAX1             538968606        28 7-DEC-2026 05:31:10.20     
+VAX1             538968606        29 7-DEC-2026 05:31:11.20     
+VAX1             538968606        30 7-DEC-2026 05:31:12.20     
+VAX1             538968606        31 7-DEC-2026 05:31:13.20     
+VAX1             538968606        32 7-DEC-2026 05:31:14.20     
+VAX1             538968606        33 7-DEC-2026 05:31:15.20     
+VAX1             538968606        34 7-DEC-2026 05:31:16.20     
+VAX1             538968606        35 7-DEC-2026 05:31:17.20     
+VAX1             538968606        36 7-DEC-2026 05:31:18.20     
+VAX1             538968606        37 7-DEC-2026 05:31:19.20     
+VAX1             538968606        38 7-DEC-2026 05:31:20.20     
+VAX1             538968606        39 7-DEC-2026 05:31:21.20     
+VAX1             538968606        40 7-DEC-2026 05:31:22.20     
+VAX1             538968606        41 7-DEC-2026 05:31:23.20     
+VAX1             538968606        42 7-DEC-2026 05:31:24.20     
+VAX1             538968606        43 7-DEC-2026 05:31:25.20     
+VAX1             538968606        44 7-DEC-2026 05:31:26.20     
+VAX1             538968606        45 7-DEC-2026 05:31:27.20     
+VAX1             538968606        46 7-DEC-2026 05:31:28.20     
+VAX1             538968606        47 7-DEC-2026 05:31:29.20     
+VAX1             538968606        48 7-DEC-2026 05:31:30.20     
+VAX1             538968606        49 7-DEC-2026 05:31:31.20     
+VAX1             538968606        50 7-DEC-2026 05:31:32.20     
+VAX1             538968606        51 7-DEC-2026 05:31:33.20     
+VAX1             538968606        52 7-DEC-2026 05:31:34.20     
+VAX1             538968606        53 7-DEC-2026 05:31:35.20     
+VAX1             538968606        54 7-DEC-2026 05:31:36.20     
+VAX1             538968606        55 7-DEC-2026 05:31:37.20     
+VAX1             538968606        56 7-DEC-2026 05:31:38.20     
+VAX1             538968606        57 7-DEC-2026 05:31:39.20     
+VAX1             538968606        58 7-DEC-2026 05:31:40.20     
+VAX1             538968606        59 7-DEC-2026 05:31:41.20     
+VAX1             538968606        60 7-DEC-2026 05:31:42.20     
+VAX1             538968606        61 7-DEC-2026 05:31:43.20     
+VAX1             538968606        62 7-DEC-2026 05:31:44.20     
+VAX1             538968606        63 7-DEC-2026 05:31:45.20     
+VAX1             538968606        64 7-DEC-2026 05:31:46.20     
+VAX1             538968606        65 7-DEC-2026 05:31:47.20     
+VAX1             538968606        66 7-DEC-2026 05:31:48.20     
+VAX1             538968606        67 7-DEC-2026 05:31:49.20     
+VAX1             538968606        68 7-DEC-2026 05:31:50.20     
+VAX1             538968606        69 7-DEC-2026 05:31:51.20     
+VAX1             538968606        70 7-DEC-2026 05:31:52.20     
+VAX1             538968606        71 7-DEC-2026 05:31:53.20     
+VAX1             538968606        72 7-DEC-2026 05:31:54.20     
+VAX1             538968606        73 7-DEC-2026 05:31:55.20     
+VAX1             538968606        74 7-DEC-2026 05:31:56.20     
+VAX1             538968606        75 7-DEC-2026 05:31:57.20     
+VAX1             538968606        76 7-DEC-2026 05:31:58.20     
+VAX1             538968606        77 7-DEC-2026 05:31:59.20     
+VAX1             538968606        78 7-DEC-2026 05:32:00.20     
+VAX1             538968606        79 7-DEC-2026 05:32:01.20     
+VAX1             538968606        80 7-DEC-2026 05:32:02.20     
+VAX1             538968606        81 7-DEC-2026 05:32:03.20     
+VAX1             538968606        82 7-DEC-2026 05:32:04.20     
+VAX1             538968606        83 7-DEC-2026 05:32:05.20     
+VAX1             538968606        84 7-DEC-2026 05:32:06.20     
+VAX1             538968606        85 7-DEC-2026 05:32:07.20     
+VAX1             538968606        86 7-DEC-2026 05:32:08.20     
+VAX1             538968606        87 7-DEC-2026 05:32:09.20     
+VAX1             538968606        88 7-DEC-2026 05:32:10.20     
+VAX1             538968606        89 7-DEC-2026 05:32:11.20     
+VAX1             538968606        90 7-DEC-2026 05:32:12.20     
+VAX1             538968606        91 7-DEC-2026 05:32:13.20     
+VAX1             538968606        92 7-DEC-2026 05:32:14.20     
+VAX1             538968606        93 7-DEC-2026 05:32:15.20     
+VAX1             538968606        94 7-DEC-2026 05:32:16.20     
+VAX1             538968606        95 7-DEC-2026 05:32:17.20     
+VAX1             538968606        96 7-DEC-2026 05:32:18.20     
+VAX1             538968606        97 7-DEC-2026 05:32:19.20     
+VAX1             538968606        98 7-DEC-2026 05:32:20.20     
+VAX1             538968606        99 7-DEC-2026 05:32:21.20     
+VAX1             538968606       100 7-DEC-2026 05:32:22.20     
+VAX1             538968606       101 7-DEC-2026 05:32:23.20     
+VAX1             538968606       102 7-DEC-2026 05:32:24.20     
+VAX1             538968606       103 7-DEC-2026 05:32:25.20     
+VAX1             538968606       104 7-DEC-2026 05:32:26.20     
+VAX1             538968606       105 7-DEC-2026 05:32:27.20     
+VAX1             538968606       106 7-DEC-2026 05:32:28.20     
+VAX1             538968606       107 7-DEC-2026 05:32:29.20     
+VAX1             538968606       108 7-DEC-2026 05:32:30.20     
+VAX1             538968606       109 7-DEC-2026 05:32:31.20     
+VAX1             538968606       110 7-DEC-2026 05:32:32.20     
+VAX1             538968606       111 7-DEC-2026 05:32:33.20     
+VAX1             538968606       112 7-DEC-2026 05:32:34.20     
+VAX1             538968606       113 7-DEC-2026 05:32:35.20     
+VAX1             538968606       114 7-DEC-2026 05:32:36.20     
+VAX1             538968606       115 7-DEC-2026 05:32:37.20     
+VAX1             538968606       116 7-DEC-2026 05:32:38.20     
+VAX1             538968606       117 7-DEC-2026 05:32:39.20     
+VAX1             538968606       118 7-DEC-2026 05:32:40.20     
+VAX1             538968606       119 7-DEC-2026 05:32:41.20     
+VAX1             538968606       120 7-DEC-2026 05:32:42.20     
+VAX1             538968606       121 7-DEC-2026 05:32:43.20     
+VAX1             538968606       122 7-DEC-2026 05:32:44.20     
+VAX1             538968606       123 7-DEC-2026 05:32:45.20     
+VAX1             538968606       124 7-DEC-2026 05:32:46.20     
+VAX1             538968606       125 7-DEC-2026 05:32:47.20     
+VAX1             538968606       126 7-DEC-2026 05:32:48.20     
+VAX1             538968606       127 7-DEC-2026 05:32:49.20     
+VAX1             538968606       128 7-DEC-2026 05:32:50.20     
+VAX1             538968606       129 7-DEC-2026 05:32:51.20     
+VAX1             538968606       130 7-DEC-2026 05:32:52.20     
+VAX1             538968606       131 7-DEC-2026 05:32:53.20     
+VAX1             538968606       132 7-DEC-2026 05:32:54.20     
+VAX1             538968606       133 7-DEC-2026 05:32:55.20     
+VAX1             538968606       134 7-DEC-2026 05:32:56.20     
+VAX1             538968606       135 7-DEC-2026 05:32:57.20     
+VAX1             538968606       136 7-DEC-2026 05:32:58.20     
+OVMXE            268435462       137 7-DEC-2026 05:33:55.19     
+OVMXE            268435462       138 7-DEC-2026 05:33:56.19     
+OVMXE            268435462       139 7-DEC-2026 05:33:57.20     
+OVMXE            268435462       140 7-DEC-2026 05:33:58.21     
+OVMXE            268435462       141 7-DEC-2026 05:33:59.22     
+OVMXE            268435462       142 7-DEC-2026 05:34:00.22     
+OVMXE            268435462       143 7-DEC-2026 05:34:01.23     
+OVMXE            268435462       144 7-DEC-2026 05:34:02.24     
+OVMXE            268435462       145 7-DEC-2026 05:34:03.24     
+OVMXE            268435462       146 7-DEC-2026 05:34:04.25     
+OVMXE            268435462       147 7-DEC-2026 05:34:05.26     
+OVMXE            268435462       148 7-DEC-2026 05:34:06.26     
+OVMXE            268435462       149 7-DEC-2026 05:34:07.27     
+OVMXE            268435462       150 7-DEC-2026 05:34:08.28     
+OVMXE            268435462       151 7-DEC-2026 05:34:09.29     
+OVMXE            268435462       152 7-DEC-2026 05:34:10.29     
+OVMXE            268435462       153 7-DEC-2026 05:34:11.30     
+OVMXE            268435462       154 7-DEC-2026 05:34:12.31     
+OVMXE            268435462       155 7-DEC-2026 05:34:13.31     
+OVMXE            268435462       156 7-DEC-2026 05:34:14.32     
+OVMXE            268435462       157 7-DEC-2026 05:34:15.32     
+OVMXE            268435462       158 7-DEC-2026 05:34:16.33     
+OVMXE            268435462       159 7-DEC-2026 05:34:17.34     
+OVMXE            268435462       160 7-DEC-2026 05:34:18.35     
+OVMXE            268435462       161 7-DEC-2026 05:34:19.36     
+OVMXE            268435462       162 7-DEC-2026 05:34:20.37     
+OVMXE            268435462       163 7-DEC-2026 05:34:21.37     
+OVMXE            268435462       164 7-DEC-2026 05:34:22.38     
+OVMXE            268435462       165 7-DEC-2026 05:34:23.38     
+OVMXE            268435462       166 7-DEC-2026 05:34:24.39     
+OVMXE            268435462       167 7-DEC-2026 05:34:25.40     
+OVMXE            268435462       168 7-DEC-2026 05:34:26.40     
+OVMXE            268435462       169 7-DEC-2026 05:34:27.41     
+OVMXE            268435462       170 7-DEC-2026 05:34:28.42     
+OVMXE            268435462       171 7-DEC-2026 05:34:29.42     
+OVMXE            268435462       172 7-DEC-2026 05:34:30.43     
+OVMXE            268435462       173 7-DEC-2026 05:34:31.44     
+OVMXE            268435462       174 7-DEC-2026 05:34:32.45     
+OVMXE            268435462       175 7-DEC-2026 05:34:33.45     
+OVMXE            268435462       176 7-DEC-2026 05:34:34.46     
+OVMXE            268435462       177 7-DEC-2026 05:34:35.47     
+OVMXE            268435462       178 7-DEC-2026 05:34:36.47     
+OVMXE            268435462       179 7-DEC-2026 05:34:37.48     
+OVMXE            268435462       180 7-DEC-2026 05:34:38.49     
+OVMXE            268435462       181 7-DEC-2026 05:34:39.49     
+OVMXE            268435462       182 7-DEC-2026 05:34:40.50     
+OVMXE            268435462       183 7-DEC-2026 05:34:41.51     
+OVMXE            268435462       184 7-DEC-2026 05:34:42.51     
+OVMXE            268435462       185 7-DEC-2026 05:34:43.52     
+OVMXE            268435462       186 7-DEC-2026 05:34:44.53     
+OVMXE            268435462       187 7-DEC-2026 05:34:45.53     
+OVMXE            268435462       188 7-DEC-2026 05:34:46.54     
+OVMXE            268435462       189 7-DEC-2026 05:34:47.55     
+OVMXE            268435462       190 7-DEC-2026 05:34:48.55     
+OVMXE            268435462       191 7-DEC-2026 05:34:49.56     
+OVMXE            268435462       192 7-DEC-2026 05:34:50.57     
+OVMXE            268435462       193 7-DEC-2026 05:34:51.57     
+OVMXE            268435462       194 7-DEC-2026 05:34:52.58     
+OVMXE            268435462       195 7-DEC-2026 05:34:53.59     
+OVMXE            268435462       196 7-DEC-2026 05:34:54.59     
+OVMXE            268435462       197 7-DEC-2026 05:34:55.60     
+OVMXE            268435462       198 7-DEC-2026 05:34:56.61     
+OVMXE            268435462       199 7-DEC-2026 05:34:57.62     
+OVMXE            268435462       200 7-DEC-2026 05:34:58.62     
+OVMXE            268435462       201 7-DEC-2026 05:34:59.63     
+OVMXE            268435462       202 7-DEC-2026 05:35:00.63     
+OVMXE            268435462       203 7-DEC-2026 05:35:01.64     
+OVMXE            268435462       204 7-DEC-2026 05:35:02.65     
+OVMXE            268435462       205 7-DEC-2026 05:35:03.65     
+OVMXE            268435462       206 7-DEC-2026 05:35:04.66     
+OVMXE            268435462       207 7-DEC-2026 05:35:05.67     
+OVMXE            268435462       208 7-DEC-2026 05:35:06.67     
+OVMXE            268435462       209 7-DEC-2026 05:35:07.68     
+OVMXE            268435462       210 7-DEC-2026 05:35:08.68     
+OVMXE            268435462       211 7-DEC-2026 05:35:09.69     
+OVMXE            268435462       212 7-DEC-2026 05:35:10.70     
+OVMXE            268435462       213 7-DEC-2026 05:35:11.70     
+OVMXE            268435462       214 7-DEC-2026 05:35:12.71     
+OVMXE            268435462       215 7-DEC-2026 05:35:13.71     
+OVMXE            268435462       216 7-DEC-2026 05:35:14.72     
+OVMXE            268435462       217 7-DEC-2026 05:35:15.73     
+OVMXE            268435462       218 7-DEC-2026 05:35:16.74     
+OVMXE            268435462       219 7-DEC-2026 05:35:17.74     
+OVMXE            268435462       220 7-DEC-2026 05:35:18.75     
+OVMXE            268435462       221 7-DEC-2026 05:35:19.75     
+OVMXE            268435462       222 7-DEC-2026 05:35:20.76     
+OVMXE            268435462       223 7-DEC-2026 05:35:21.76     
+OVMXE            268435462       224 7-DEC-2026 05:35:22.77     
+OVMXE            268435462       225 7-DEC-2026 05:35:23.78     
+OVMXE            268435462       226 7-DEC-2026 05:35:24.78     
+OVMXE            268435462       227 7-DEC-2026 05:35:25.79     
+OVMXE            268435462       228 7-DEC-2026 05:35:26.80     
+$ DISMOUNT $2$DUA1:
+$ WRITE SYS$OUTPUT "Q=",F$GETSYI("CLUSTER_QUORUM")," V=",F$GETSYI("CLUSTER_VOTES")," N=",F$GETSYI("CLUSTER_NODES")
+Q=2 V=3 N=2
+$ 

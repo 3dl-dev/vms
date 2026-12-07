@@ -44,6 +44,9 @@
 
 #include "vms_cluster.h"
 #include "vms_cnxman_csb.h"
+#include "vms_dlm_master.h"   /* the genesis-CSID setter/getter this arm
+			       * drives; an implicit declaration is a CI
+			       * build ERROR (rd vms-5b7b) */
 
 /* ==========================================================================
  * 1. THE TRUST ANCHOR -- csb->peer_is_ours, against the real derivation

@@ -892,8 +892,13 @@ static void master_read_valblk(struct vms_proc *proc, const char *resnam,
 static void inbound_valblk_convert_writes_the_master_block(void)
 {
 	const uint32_t PEER_A_LKID = 0x0C0C0001u;
-	static const uint8_t PATTERN[VMS_DLM_VALBLK_WIRE_LEN] =
-		"WROTEBYPEERAXXXX";
+ 	/* Exact 16 wire bytes: the string-initializer form truncates the NUL
+ 	 * and is an error under current gcc's -Wunterminated-string-
+ 	 * initialization (rd vms-5b7b). */
+ 	static const uint8_t PATTERN[VMS_DLM_VALBLK_WIRE_LEN] = {
+ 		'W', 'R', 'O', 'T', 'E', 'B', 'Y', 'P', 'E', 'E', 'R', 'A',
+ 		'X', 'X', 'X', 'X'
+ 	};
 	uint8_t frame[VMS_CM_FRAME_LEN];
 	uint8_t before[VMS_DLM_VALBLK_WIRE_LEN];
 	uint8_t after[VMS_DLM_VALBLK_WIRE_LEN];
@@ -953,8 +958,12 @@ static void inbound_valblk_convert_writes_the_master_block(void)
 
 	/* NEGATIVE: a different peer may not write this lock's block. */
 	{
-		static const uint8_t IMPOSTOR[VMS_DLM_VALBLK_WIRE_LEN] =
-			"IMPOSTORXXXXXXXX";
+ 		/* Exact 16 wire bytes (rd vms-5b7b): no NUL-truncating
+ 		 * string initializer. */
+ 		static const uint8_t IMPOSTOR[VMS_DLM_VALBLK_WIRE_LEN] = {
+ 			'I', 'M', 'P', 'O', 'S', 'T', 'O', 'R', 'X', 'X',
+ 			'X', 'X', 'X', 'X', 'X', 'X'
+ 		};
 		uint8_t still[VMS_DLM_VALBLK_WIRE_LEN];
 
 		ct_check(vms_lock_dlm_master_apply_valblk(CSID_PEER_B,

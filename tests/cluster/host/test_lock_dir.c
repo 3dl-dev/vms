@@ -58,6 +58,10 @@
 #include "vms_dlm_hash.h"     /* the PROVEN resource-name hash the engine now
 			       * computes with (rd vms-b5b0) -- this test
 			       * checks the engine routes by THAT value */
+#include "vms_dlm_master.h"   /* the genesis-CSID setter/getter the cases
+			       * below call; nothing above reaches this
+			       * header, and an implicit declaration is a
+			       * CI build ERROR (rd vms-5b7b) */
 
 #include <stdio.h>
 #include <string.h>

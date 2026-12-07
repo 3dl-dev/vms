@@ -434,16 +434,52 @@ echo '== patch check 3: read the patched fields AT their relocation sites =='
 # object-.text-offset -> image address is SELF-VALIDATING: the same mapping is
 # used for the GOTPC32_TLSDESC fields, and those cannot land on a descriptor
 # boundary inside .tlsdesc if the mapping is wrong.
+#
+# The mapping carries a shift D (rd vms-5b7b, 2026-12-07): LINK lays its own
+# headroom at the FRONT of the image .text -- measured 0x30 zero bytes under
+# the gcc-15-generation toolchain (image .text 0x730 vs object .text 0x700 in
+# the reproduced run; CI's ubuntu-26.04 queue leg failed on this with D=0
+# hardcoded, run 47730755877). D is DERIVED from the two section sizes, and
+# the verification stays TOTAL: no candidate D may make a wrongly-mapped field
+# land on a descriptor boundary or inside the TLS module, so a mismatched D
+# (or a genuinely wrong patch) still fails exactly as before. Under toolchains
+# where LINK prepends nothing, DELTA=0 and D=0 -- the old behavior, unchanged.
 TEXT_ADDR=$((0x$(sec_field "$WORK/TLSX86.EXE" .text 2)))
 TEXT_OFF=$((0x$(sec_field "$WORK/TLSX86.EXE" .text 3)))
+TEXT_SIZE=$((0x$(sec_field "$WORK/TLSX86.EXE" .text 4)))
+OBJ_TEXT_SIZE=$((0x$(sec_field "$WORK/tlsprog.o" .text 4)))
 i32() { od -A n -t d4 -j "$1" -N 4 "$WORK/TLSX86.EXE" | tr -d ' '; }
+TLSDESC_OFFS=$(readelf -rW "$WORK/tlsprog.o" | awk '$3=="R_X86_64_GOTPC32_TLSDESC"{print $1}')
+DTPOFF_OFFS=$(readelf -rW "$WORK/tlsprog.o" | awk '$3=="R_X86_64_DTPOFF32"{print $1}')
+
+DELTA=$((TEXT_SIZE - OBJ_TEXT_SIZE))
+[ "$DELTA" -lt 0 ] && DELTA=0
+D=""
+for cand in 0 "$DELTA"; do
+    OK=1
+    for o in $TLSDESC_OFFS; do
+        disp=$(i32 $((TEXT_OFF + cand + 0x$o)))
+        # the written value is descriptor + A - P with A = -4, so descriptor = disp + P + 4
+        target=$((disp + TEXT_ADDR + cand + 0x$o + 4))
+        { [ "$target" -ge "$TD_BEG" ] && [ "$target" -lt "$TD_END" ] && [ $((target % 16)) -eq 0 ]; } \
+            || { OK=0; break; }
+    done
+    if [ "$OK" = "1" ]; then
+        for o in $DTPOFF_OFFS; do
+            v=$(i32 $((TEXT_OFF + cand + 0x$o)))
+            { [ "$v" -ge 0 ] && [ "$v" -lt "$TLS_MEMSZ" ]; } || { OK=0; break; }
+        done
+    fi
+    [ "$OK" = "1" ] && { D=$cand; break; }
+done
+[ -n "$D" ] || { echo "FAIL: no consistent .text mapping (tried D=0 and D=$DELTA): a TLSDESC/DTPOFF32 field does not resolve -- the patch or the layout is wrong"; exit 1; }
+[ "$D" != "0" ] && echo "  note: .text mapping carries LINK headroom D=$(printf %#x "$D") (image .text $(printf %#x "$TEXT_SIZE") - object .text $(printf %#x "$OBJ_TEXT_SIZE"))"
 
 NG=0
-for o in $(readelf -rW "$WORK/tlsprog.o" | awk '$3=="R_X86_64_GOTPC32_TLSDESC"{print $1}'); do
+for o in $TLSDESC_OFFS; do
     site=$((0x$o))
-    disp=$(i32 $((TEXT_OFF + site)))
-    # the written value is descriptor + A - P with A = -4, so descriptor = disp + P + 4
-    target=$((disp + TEXT_ADDR + site + 4))
+    disp=$(i32 $((TEXT_OFF + D + site)))
+    target=$((disp + TEXT_ADDR + D + site + 4))
     { [ "$target" -ge "$TD_BEG" ] && [ "$target" -lt "$TD_END" ] && [ $((target % 16)) -eq 0 ]; } \
         || { echo "FAIL: GOTPC32_TLSDESC at .text+0x$o resolves to $target, not a descriptor in [$TD_BEG,$TD_END)"; exit 1; }
     NG=$((NG + 1))
@@ -452,8 +488,8 @@ done
 echo "  ok: all $NG GOTPC32_TLSDESC fields resolve to a 16-byte-aligned descriptor"
 
 ND=0; NNZ=0
-for o in $(readelf -rW "$WORK/tlsprog.o" | awk '$3=="R_X86_64_DTPOFF32"{print $1}'); do
-    v=$(i32 $((TEXT_OFF + 0x$o)))
+for o in $DTPOFF_OFFS; do
+    v=$(i32 $((TEXT_OFF + D + 0x$o)))
     { [ "$v" -ge 0 ] && [ "$v" -lt "$TLS_MEMSZ" ]; } \
         || { echo "FAIL: DTPOFF32 at .text+0x$o = $v, outside the ${TLS_MEMSZ}-byte TLS module"; exit 1; }
     ND=$((ND + 1)); [ "$v" -ne 0 ] && NNZ=$((NNZ + 1))

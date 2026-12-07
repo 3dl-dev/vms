@@ -32,6 +32,7 @@
 #include "cluster_fixture.h"
 #include "cluster_test.h"
 #include "vms_cluster_codec_cm.h"
+#include "vms_dlm_hash.h"
 #include "vms_dlm_rm_fsm.h"
 #include "conformance_dump.h"
 
@@ -850,15 +851,35 @@ static void test_the_held_frame(void)
 			"  body[128:132] is the hash THIS EXECUTIVE holds");
 	ct_check(memcmp(b + 40, "\0\0\0\0", 4) == 0, "  body[40:44] = 0");
 
-	printf("-- NEGATIVE CONTROL: no hash held, no hash minted\n");
+	/* negctl: dlm-end-hash-ungrounded */
+	printf("-- NEGATIVE CONTROL (rd vms-5b7b): no hash held -> the cell\n"
+	       "       is DERIVED, never zero, never invented\n");
 	rig_reset();
 	g_f.hash_known = 0;
 	(void)step("rm-0e-req", RMT_O_CSID);
 	(void)step("rm-13-notif", RMT_O_CSID);
 	(void)step("rm-13-notif", RMT_H_CSID);
-	ct_check(g_f.n_sent > 0u && le32(g_f.sent[0].body + 128) == 0u,
-		 "  *** body[128:132] stays ZERO rather than a minted hash "
-		 "(Rule 8) ***");
+	if (g_f.n_sent < 1u) {
+		ct_check(0, "  the op-0x14 still goes out");
+	} else {
+		const uint8_t *b14 = g_f.sent[0].body;
+		uint16_t grp14 = (uint16_t)((uint32_t)b14[44] |
+					     ((uint32_t)b14[45] << 8));
+		uint32_t derived = 0u;
+
+		ct_check(vms_dlm_name_hash_proven(grp14, b14[46], b14 + 48,
+						  b14[47], &derived) ==
+				VMS_DLM_HASH_OK &&
+			 derived != 0u &&
+			 le32(b14 + 128) == derived,
+			 "  *** body[128:132] equals the DERIVED hash of the "
+			 "tree's own identity -- what every real node sends "
+			 "(63 of 63 real ends carry one); a ZERO cell "
+			 "bugchecked a real VAX (ci6evac-021920, rd "
+			 "vms-5b7b) ***");
+		ct_check_eq_u32(g_rm.hash_ungrounded, 0u,
+			 "  nothing withheld: the identity is in coverage");
+	}
 
 	printf("-- NEGATIVE CONTROL: a tree this executive does not master is "
 	       "announced to NOBODY\n");
@@ -1464,6 +1485,79 @@ static void test_holder_with_nothing_still_ends(void)
 	ct_check_eq_u32(g_rm.ho_records_sent, 0u, "  with no record before it");
 }
 
+/* ==========================================================================
+ * rd vms-5b7b: THE HASH CELL OF AN END IS NEVER ZERO. ci6evac-021920 (the
+ * R1e58 re-fire, vaxlab-3, 2026-12-06): OVMXE -- the LOCKDIRWT=1 directory
+ * node holding NOTHING of VAX1's tree -- answered with end-of-records frames
+ * whose body[128:132] was ZERO, and real VAX V7.3 bugchecked LOCKMGRERR
+ * within ~20us of one. Every real end carries the DERIVED hash: VAX3's real
+ * terminal (rm-13-notif) carries 0xc54eeae -- corroborated twice, on the
+ * wire and in VAX3's SDA (HO_TREE_HASH) -- and the derivation is
+ * deterministic and proven (vms-dc2: 1216 corpus rows + 55 driven + 533
+ * held-out). These cases pin the contract from BOTH sides: the derivation
+ * against captured cells, and the frame the table builds under an engine
+ * that knows nothing of the tree.
+ * ========================================================================== */
+static void test_vms5b7b_end_hash_is_derived_not_zero(void)
+{
+	uint32_t h = 0u;
+
+	printf("-- rd vms-5b7b T1: the proven derivation reproduces REAL "
+	       "captured hash cells\n");
+	/* d83-arms-trimmed.pcap.gz (the vms-083 driven arm: two real VAX
+	 * nodes + OVMX): recs 20/21 D83A1, rec 43 F11B$aSYSDSK1 with its
+	 * subkey, recs 49/68 D83A0/D83B1. Plus rm5-remaster.pcap's RMT5,
+	 * whose cell is corroborated on the wire (rm-13-notif) and in VAX3's
+	 * SDA (HO_TREE_HASH). */
+	ct_check(vms_dlm_name_hash_proven(0u, 3u, (const uint8_t *)"D83A1",
+					  5u, &h) == VMS_DLM_HASH_OK &&
+		 h == 0x4daf8fd4u, "  D83A1 (g0,m3) -> 0x4daf8fd4, as captured");
+	ct_check(vms_dlm_name_hash_proven(0u, 3u, (const uint8_t *)"D83A0",
+					  5u, &h) == VMS_DLM_HASH_OK &&
+		 h == 0xcf7c21d4u, "  D83A0 (g0,m3) -> 0xcf7c21d4, as captured");
+	ct_check(vms_dlm_name_hash_proven(0u, 3u, (const uint8_t *)"D83B1",
+					  5u, &h) == VMS_DLM_HASH_OK &&
+		 h == 0x587afbd4u, "  D83B1 (g0,m3) -> 0x587afbd4, as captured");
+	ct_check(vms_dlm_name_hash_proven(0u, 0u,
+					  (const uint8_t *)"F11B$aSYSDSK1      "
+					  "\x04" "\x00" "\x00",
+					  22u, &h) == VMS_DLM_HASH_OK &&
+		 h == 0x680f86d5u,
+		 "  F11B$aSYSDSK1 + subkey (g0,m0,22) -> 0x680f86d5, as "
+		 "captured");
+	ct_check(vms_dlm_name_hash_proven(0u, 3u, (const uint8_t *)"RMT5", 4u,
+					  &h) == VMS_DLM_HASH_OK &&
+		 h == HO_TREE_HASH,
+		 "  *** RMT5 (g0,m3) -> the cell VAX3 really sent ... and "
+		 "the one its SDA reports ***");
+
+	/* negctl: dlm-end-hash-ungrounded */
+	printf("-- rd vms-5b7b T2: a holder that knows NOTHING of the tree "
+	       "still ends with the REAL cell\n");
+	ho_rig(0);
+	g_f.hash_known = 0u;   /* the engine holds no hash for the name */
+	g_ho.n = 0u;           /* and holds no locks -- the fire's shape */
+	(void)step("rm-0f-member-req", RMT_O_CSID);
+	ct_check(step("rm-11-notif", RMT_O_CSID) == VMS_DLM_RM_HANDLED,
+		 "  the op-0x11 is HANDLED");
+	ct_check_eq_u32(g_f.n_sent, 1u, "  ONE frame goes out");
+	ct_check(g_f.n_sent == 1u && g_f.sent[0].body[9] == 0x13 &&
+		 g_f.sent[0].csid == RMT_N_CSID,
+		 "  the op-0x13, to the new master");
+	if (g_f.n_sent == 1u) {
+		const struct vms_fixture *real = fixture("rm-13-notif");
+
+		ho_dump13(g_f.sent[0].body);
+		ct_check(real != NULL &&
+			 memcmp(g_f.sent[0].body + 128,
+				fxbody(real) + 128, 4) == 0,
+			 "  *** the hash cell EQUALS VAX3's real captured end "
+			 "-- derived, not zero ***");
+	}
+	ct_check_eq_u32(g_rm.hash_ungrounded, 0u,
+		 "  nothing withheld: the identity is in coverage");
+}
+
 static void test_holder_refusals(void)
 {
 	uint8_t body[VMS_CM_BODY_LEN];
@@ -1593,6 +1687,7 @@ int main(void)
 	test_op1a_reaches_the_engine();
 	test_holder_reports_its_locks_root_first();
 	test_holder_with_nothing_still_ends();
+	test_vms5b7b_end_hash_is_derived_not_zero();
 	test_holder_refusals();
 	test_holder_op1a_needs_an_armed_sender();
 

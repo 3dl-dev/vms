@@ -1,0 +1,43 @@
+=== SCSNODE -> real hostname across reboot (vms-b6a7) ===
+arch=x86_64 qemu=qemu-system-x86_64
+
+--- CASE 1 (positive): SYSGEN SET SCSNODE ALPHA9 / WRITE CURRENT, reboot ---
+  PASS: boot 1: pre-installed disk boots to login
+  PASS: boot 1: SYSTEM logs in
+  PASS: boot 1: baseline F$GETSYI(NODENAME) reads the seed's OVMX
+  PASS: boot 1: USE CURRENT reported how many parameters it loaded
+  PASS: boot 1: WRITE CURRENT persisted all 42 loaded parameters and created ;2 over the seed's ;1 (real vmsfs version)
+  PASS: boot 1: SET SCSNODE changed OVMX to ALPHA9
+  PASS: boot 1: USE DEFAULT reported how many factory parameters it loaded
+  PASS: boot 1: the compiled-in factory table and the SHIPPED seed agree on the parameter set (42 == 42)
+  (settling 60s for guest writeback)
+  PASS: boot 2 (reboot): still reaches the login prompt (mount-or-halt gate unaffected)
+  PASS: boot 2: the console carries no OVMX node-name line
+  PASS: boot 2: NO honest-halt (a good, present .PAR does not warn)
+  PASS: boot 2: SYSTEM logs in
+  PASS: boot 2: F$GETSYI(NODENAME) reads ALPHA9 (the REAL Linux hostname, set by sethostname())
+  PASS: boot 2: SYSGEN wrote SCSNODE BETA7 to the parameter file (no reboot)
+  PASS: boot 2: F$GETSYI(NODENAME) is still the BOOTED name ALPHA9 after the file changed
+  PASS: boot 2: F$GETSYI(SCSNODE) is the booted name, as VMS pads it (oracle: SCSNODE=[VAXC  ])
+  PASS: boot 2: SHOW PROCESS names the node ALPHA9
+  PASS: boot 2: no surface names the node from the edited file (BETA7) or the default (OVMX)
+  PASS: boot 2: OPERATOR.LOG records the node name ALPHA9 set from the .PAR
+
+--- CASE 2 (negative): delete the seeded OVMXVMSSYS.PAR;1, reboot on defaults ---
+  PASS: boot 1: pre-installed disk boots to login
+  PASS: boot 1: SYSTEM logs in
+  PASS: boot 1: OVMXVMSSYS.PAR is gone (DIRECTORY finds nothing)
+  (settling 60s for guest writeback)
+  PASS: boot 2: missing .PAR is NOT the mount-or-halt condition - still reaches login
+  PASS: boot 2: honest %OVMX-W-NOPARAMS warning printed
+  PASS: boot 2: warning names the default node name fallback
+  PASS: boot 2: NO invented VMS-facility message for this condition
+  PASS: boot 2: NO mount-or-halt facility fired (this disk IS installed)
+  PASS: boot 2: the ;2 SCSNODE line from CASE 1 never fires here (separate disk)
+  PASS: boot 2: SYSTEM logs in (identity is unrelated to SCSNODE)
+  PASS: boot 2: F$GETSYI(NODENAME) falls back to the default OVMX (not silence, not corrupted)
+
+==========================================
+  RESULTS: 30/30 checks passed, 0 failed
+==========================================
+  ALL SCSNODE/HOSTNAME BOOT CHECKS PASSED -- REAL BOOT, REAL PARAMETER FILE, NOT A MOCK

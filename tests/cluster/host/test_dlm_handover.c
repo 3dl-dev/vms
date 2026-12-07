@@ -84,7 +84,10 @@ static struct vms_proc g_proc, g_delivery;
 
 static void proc_init(struct vms_proc *p)
 {
-	static uint32_t next_vms_pid = 0x20600216u;   /* RA5 VAX3's PID form */
+	/* This node's own slot-1 PID form (CSID_LOCAL=1): the engine composes
+	 * body[20:24] from the local half + the live slot (rd vms-97c9), so the
+	 * id the wire carries and the id the PCB carries are the same value. */
+	static uint32_t next_vms_pid = 0x20200216u;
 	int i;
 
 	memset(p, 0, sizeof(*p));
@@ -92,6 +95,7 @@ static void proc_init(struct vms_proc *p)
 	exec_lock_init(&p->lock_list_lock);
 	exec_list_head_init(&p->locks);
 	p->vms_pid = next_vms_pid++;
+	p->epid_local = p->vms_pid & 0xffffu;   /* the census-pinned half compose takes */
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);
 		exec_list_head_init(&p->ast[i].pending);

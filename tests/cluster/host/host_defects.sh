@@ -907,7 +907,7 @@ one frame left this node
 *** and the resource's MASTER is VAX1 -- this node did NOT master it a second time ***
   an op-0x12
   and the CM sends it as a notification
-  body[20:24]: the owning process's PID, off its PCB
+  body[20:24]: the owning process's EPID, composed off its PCB + the live slot
   body[24:28]: THIS node's own lock id, off the LKB
   body[30:32]: held at CR, off the LKB
   the connection manager would send it to a real VAX, opening a transaction for the answer
@@ -5054,9 +5054,13 @@ apply_edit() {
         sed -i 's|: req->req_pid);|: 0u);  /* NEGCTL dlm-request-pid-cell-zeroed */|' "$_file";;
 
     dlm-request-pid-not-read-from-pcb)
-        # The one executive read of the owning PCB's process id on the post
-        # path. The edit CONSUMES its anchor.
-        sed -i 's|^    p->req_pid     = (lock->proc != NULL) ? lock->proc->vms_pid : 0u;$|    /* NEGCTL dlm-request-pid-not-read-from-pcb */|' "$_file";;
+        # The one executive read of the owning PCB's EPID local half on the
+        # post path -- re-anchored by rd vms-97c9 onto the composed form (the
+        # vms_epid_compose call IS the PCB read now; the pre-97c9 anchor was
+        # the bare vms_pid assignment). The edit CONSUMES its anchor: the
+        # composed cell degenerates to the codec's zero refusal, exactly the
+        # observable the pre-97c9 mutation had.
+        sed -i 's|^        ? vms_epid_compose(vms_local_csid & 0xffffu, lock->proc->epid_local)$|        ? 0u /* NEGCTL dlm-request-pid-not-read-from-pcb */|' "$_file";;
 
     join-lnm-db-corrupt-unanswered)
         # The one answer call at the end of join_lnm_db_pulled(). The edit

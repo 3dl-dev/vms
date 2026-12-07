@@ -86,12 +86,15 @@
 #define SIM_OVMX  1u
 #define SIM_N     2u
 
-static const vms_csid_t g_csid[SIM_N] = { 0x00010002u, 0x00010004u };
+static const vms_csid_t g_csid[SIM_N] = { 0x00010002u, 0x00010003u };
 static const uint8_t    g_weight[SIM_N] = { 0u, 0u };
 static const char      *g_name[SIM_N] = { "VAX1", "OVMXS" };
 
 #define CSID_VAX   0x00010002u
-#define CSID_OVMX  0x00010004u
+/* Slot 3, not 4: the EPID's census-pinned slot family is 0..3 (rd vms-97c9);
+ * an out-of-family slot composes NO cell -- honest refusal, never an invented
+ * identity -- and VAX1's 2 leaves 3 free here. */
+#define CSID_OVMX  0x00010003u
 
 /* THE EXECUTIVE'S OWN CSID: the OVMX system's entry above, so the vector's
  * "own entries read 0" rule and the engine's routing agree by construction. */
@@ -452,8 +455,14 @@ static void proc_init(struct vms_proc *p)
 	 * never made, so the harness gives each one its own. */
 	{
 		static uint32_t next_vms_pid = 0x10000001u;
+		static uint32_t next_epid_half = 0x0202u;
 
 		p->vms_pid = next_vms_pid++;
+		/* The local half of the cluster-visible EPID (rd vms-97c9): the
+		 * engine composes body[20:24] from this and the node's live CSID
+		 * slot; without it the cell is the codec's zero refusal and the
+		 * node's requests never reach the wire. */
+		p->epid_local = next_epid_half++;
 	}
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);

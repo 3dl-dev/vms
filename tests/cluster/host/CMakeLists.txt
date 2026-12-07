@@ -1197,6 +1197,30 @@ set_tests_properties(cluster_host_test_dlm_deq_reachable PROPERTIES
     TIMEOUT 60
 )
 
+# ---- rd vms-97c9 increment 2: the WIRING the mint feeds -- the real engine
+# composes the census-pinned EPID at the post for body[20:24] from the process's
+# own local half and the LIVE CSID slot (RA6's SDA-matched 0x20400217 byte-
+# exact), follows the slot when the cluster moves it, and wires the refusals
+# (no half, ungrounded slot) through as the codec's zero -- never an alias.
+add_executable(test_dlm_epid_wiring test_dlm_epid_wiring.c)
+target_include_directories(test_dlm_epid_wiring PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/lock_shim
+    ${OVMX_CLUSTER_CORE_DIR}
+    ${CMAKE_SOURCE_DIR}/src/kernel
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_compile_definitions(test_dlm_epid_wiring PRIVATE OVMX_CLUSTER_HOST)
+target_link_libraries(test_dlm_epid_wiring PRIVATE
+    cluster_host_lock cluster_host_dlm Threads::Threads)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_dlm_epid_wiring PRIVATE -Wall -Wextra -Werror)
+endif()
+add_test(NAME cluster_host_test_dlm_epid_wiring COMMAND test_dlm_epid_wiring)
+set_tests_properties(cluster_host_test_dlm_epid_wiring PROPERTIES
+    LABELS "unit;cluster;cluster_host;lock;dlm"
+    TIMEOUT 60
+)
+
 # ---- rd vms-26e: RA7 fire A on the REAL engine. A tree adopted from a real
 # VAX keeps the value block the old master's op-0x1a carried, and the new
 # master's grant puts it -- and its sequence -- on the wire. The four frames

@@ -1054,11 +1054,13 @@ void vms_proc_apply_ticket_identity(struct vms_proc *proc, const char *username,
  * the caller read out of SYSUAF, so PROVISION.EXE (the only caller) never
  * has to open SYS$SYSTEM:SYSUAF.DAT to become SYSTEM.
  *
- * capable(CAP_SYS_ADMIN) is the same real kernel credential
- * vms_proc_register() already reads to decide the enforced privilege set
- * at registration -- not a new gate, and not one a process can grant
- * itself. A caller without it gets SS$_NOPRIV, the same status
- * vms_ioctl_setident() returns for the analogous refusal.
+ * AUTHORIZATION IS THE CALLER SHAPE (rd vms-5df4, design sec 4 A2):
+ * the dispatcher resolves the caller's PCB (vms_proc_find_or_err) --
+ * every session has one from its creator, so a stamped proc != NULL
+ * here is refused SS$_NOPRIV, the same status vms_ioctl_setident()
+ * returns for the analogous refusal. Only the creatorless boot task
+ * (proc == NULL) may establish, and only once (the flag below). No
+ * substrate credential (capable/kauth) guards this path anymore.
  *
  * ONCE PER BOOT (rd vms-a2c, design note 3.1's bootstrap exception). VMS
  * system initialization creates the one system process; it does not hand
@@ -1084,7 +1086,16 @@ long vms_ioctl_establish_system(struct vms_proc *proc, unsigned long arg)
     if (exec_copyin(&args, (const void *)arg, sizeof(args)))
         return -EFAULT;
 
-    if (!exec_current_is_privileged()) {
+    /* DOCTRINE (design sec 4 A2 + the once-per-boot note above; rd vms-5df4):
+     * a session ALWAYS has a PCB from its creator (#1681 -- registration by
+     * ioctl is gone), and vms_proc_find_or_err() hands that PCB in; only the
+     * creatorless boot task arrives with proc == NULL. The caller-shape IS
+     * the authorization: no substrate credential on this path (the old
+     * capable()/kauth ISSUSER gate is gone -- Baron, epic vms-8e6: root-user
+     * constructs are never used for authorization), the once-only flag below
+     * is the second invariant, and a session can no more construct SYSTEM
+     * for itself than a peer can send it an identity. */
+    if (proc != NULL) {
         args.status = SS__NOPRIV;
         goto out;
     }

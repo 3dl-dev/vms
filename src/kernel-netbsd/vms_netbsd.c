@@ -74,6 +74,7 @@
  */
 #include "vms_internal.h"
 #include "vms_tt.h"           /* the terminal class driver $QIO surface (rd vms-f8c) */
+#include "vms_dlm_epid.h"     /* the cluster-visible EPID's local half + policy (rd vms-97c9) */
 
 /* ================================================================
  * The executive process table -- ONE table, shared by every facility (rd
@@ -157,6 +158,32 @@ vms_proc_find(pid_t pid)
  * substrate credentials (rd vms-6ed: the uid/gid-derived UIC and the
  * ROOT_GRANT a substrate-root task got are gone).
  */
+
+/*
+ * THE CLUSTER-VISIBLE EPID'S LOCAL HALF (rd vms-97c9) -- the same kernel-core
+ * allocator policy the Linux twin uses (src/kernel-core/vms_dlm_epid.h): the
+ * wire cell at body[20:24] composes this half with the node's LIVE CSID slot,
+ * and the host pid that vms_pid tracks NEVER travels on the wire (that was
+ * the fidelity bug this retires). The collision scan is this substrate's own
+ * table walk under the table lock, run at the row's insert point (the tail of
+ * vms_proc_alloc) where the row is not yet visible and the cursor cannot
+ * race. Exhaustion refuses the creation the way a failed allocation does.
+ */
+static struct vms_epid_cursor vms_epid_cursor;
+
+static int vms_epid_taken(void *ctx, uint32_t half)
+{
+	struct vms_proc *p;
+	int bkt;
+
+	(void)ctx;
+	exec_hash_for_each(vms_proc_hash, bkt, p, hash_node) {
+		if (p->epid_local == half)
+			return 1;
+	}
+	return 0;
+}
+
 static struct vms_proc *
 vms_proc_alloc(pid_t pid)
 {
@@ -222,7 +249,9 @@ vms_proc_alloc(pid_t pid)
 	 * and this process's (initially empty, self-linked) mailbox channel ring plus
 	 * its guard. The identity fields stamp a created mailbox's owner (informational
 	 * only). No separate VMS PID is assigned on this substrate, so vms_pid tracks
-	 * the pid, exactly as the glue key does.
+	 * the pid, exactly as the glue key does. What vms_pid is NEVER used for: the
+	 * wire. The cluster-visible process id at body[20:24] is the EPID composed
+	 * from epid_local (rd vms-97c9), minted at this row's insert point below.
 	 */
 	np->linux_pid = pid;
 	np->vms_pid   = (uint32_t)pid;
@@ -293,6 +322,34 @@ vms_proc_alloc(pid_t pid)
 			exec_free(np);
 			return p;
 		}
+	}
+	/*
+	 * The EPID local half (rd vms-97c9), minted under the same lock that is
+	 * about to make the row visible: the taken() scan sees every OTHER live
+	 * row and the cursor cannot race. An image-activation CONTINUE then
+	 * OVERWRITES this fresh half with its VMS process's in
+	 * vms_proc_continue_identity() -- one VMS process, one cluster-visible
+	 * id; the fresh half goes back into the pool (the cursor recycles it once
+	 * it completes a pass), never a second live id. Exhaustion refuses the
+	 * creation the way a failed allocation does -- same teardown as the
+	 * lost-race branch above.
+	 */
+	np->epid_local = vms_epid_local_alloc(&vms_epid_cursor, vms_epid_taken, NULL);
+	if (np->epid_local == 0) {
+		int m;
+
+		exec_unlock(&vms_proc_hash_lock);
+		exec_lock_destroy(&np->lock_list_lock);
+		exec_lock_destroy(&np->chan_lock);
+		exec_cv_destroy(&np->hiber_wq);
+		exec_lock_destroy(&np->hiber_lock);
+		for (m = 0; m < 4; m++)
+			exec_lock_destroy(&np->ast[m].lock);
+		exec_lock_destroy(&np->mode_lock);
+		exec_cv_destroy(&np->ef.waitq);
+		exec_lock_destroy(&np->ef.lock);
+		exec_free(np);
+		return NULL;
 	}
 	exec_hash_add(vms_proc_hash, &np->hash_node, (uint32_t)pid);
 	exec_unlock(&vms_proc_hash_lock);
@@ -526,9 +583,17 @@ vms_proc_continue_identity(struct vms_proc *proc, pid_t parent_pid,
 		 * identity above but KEEPS the fresh vms_pid vms_proc_alloc() minted --
 		 * a genuinely new VMS process, as $CREPRC creates. The Linux twin
 		 * mirror.
+		 *
+		 * The EPID's local half shares the same discipline (rd vms-97c9):
+		 * CONTINUE carries the parent's half -- one VMS process, one
+		 * cluster-visible id -- replacing the fresh one vms_proc_alloc()
+		 * minted for this row (that half goes back into the pool, recycled
+		 * after the cursor completes a pass). A subprocess keeps its own.
 		 */
-		if (share_pid)
+		if (share_pid) {
 			proc->vms_pid = parent->vms_pid;
+			proc->epid_local = parent->epid_local;
+		}
 		inherited = true;
 	}
 	exec_unlock(&vms_proc_hash_lock);

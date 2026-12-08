@@ -38,6 +38,7 @@
 #include "vms_internal.h"
 #include "vms_tt.h"
 #include "vms_bg_core.h"    /* vms_bg_capture_channels -- fork-inherit snapshot (vms-0cd) */
+#include "vms_dlm_epid.h"   /* the cluster-visible EPID's local half + policy (rd vms-97c9) */
 
 #if defined(OVMX_KTEST_CLUSTER_SEAM)
 #include <linux/completion.h>   /* struct completion (post-and-wake proofs) */
@@ -1331,6 +1332,38 @@ static uint32_t assign_vms_pid(void)
 }
 
 /*
+ * THE CLUSTER-VISIBLE EPID'S LOCAL HALF (rd vms-97c9). The wire cell at
+ * body[20:24] is the census-pinned composition (src/kernel-core/
+ * vms_dlm_epid.h) of this node's LIVE CSID slot and a per-process local
+ * half -- never vms_pid, never the Linux pid. The half comes out of the
+ * kernel-core allocator policy both substrates share; the collision scan is
+ * THIS substrate's own table walk, under the lock assign_vms_pid requires
+ * ("unlikely" is not "unique"). Neither mint site has the fresh row in the
+ * hash yet, so the scan sees every OTHER live half. Exhaustion (all 1,484
+ * live at once) refuses the registration the way a full table does --
+ * honest, never a reused live id.
+ */
+static struct vms_epid_cursor vms_epid_cursor;
+
+static int vms_epid_taken(void *ctx, uint32_t half)
+{
+    struct vms_proc *cur;
+    int bkt;
+
+    (void)ctx;
+    hash_for_each(vms_proc_hash, bkt, cur, hash_node) {
+        if (cur->epid_local == half)
+            return 1;
+    }
+    return 0;
+}
+
+static uint32_t assign_epid_local(void)
+{
+    return vms_epid_local_alloc(&vms_epid_cursor, vms_epid_taken, NULL);
+}
+
+/*
  * vms_proc_copy_identity - a new PCB takes its creator's identity: UIC, user
  * name, process name, terminal, CLI context, defaults, rights, base priority
  * and both privilege masks (the CURRENT, possibly reduced, ones). Caller holds
@@ -1518,6 +1551,13 @@ struct vms_proc *vms_proc_create_boot_task(void)
         kmem_cache_free(vms_proc_cache, proc);
         return NULL;
     }
+    proc->epid_local = assign_epid_local();
+    if (proc->epid_local == 0) {
+        spin_unlock(&vms_proc_hash_lock);
+        put_pid(proc->pid_ref);
+        kmem_cache_free(vms_proc_cache, proc);
+        return NULL;    /* every local half is live: refuse, never reuse (rd vms-97c9) */
+    }
     proc->job_id = proc->vms_pid;   /* the system process is its own job */
     hash_add_rcu(vms_proc_hash, &proc->hash_node, pid);
     spin_unlock(&vms_proc_hash_lock);
@@ -1642,6 +1682,24 @@ uint32_t vms_proc_create_for(struct vms_proc *creator, uint32_t child_pid, uint3
         put_pid(proc->pid_ref);
         kmem_cache_free(vms_proc_cache, proc);
         return SS__INSFMEM;
+    }
+    /* The EPID's local half follows the vms_pid discipline exactly (rd
+     * vms-97c9): an image-activation CONTINUE SHARES its VMS process's
+     * half -- one VMS process, one cluster-visible id -- and a genuinely
+     * new PCB mints a fresh one. A SHARED 0 propagates as 0 (the codec
+     * refuses such a frame honestly); a FAILED fresh mint refuses the
+     * creation the way the vms_pid refusal above does. */
+    if (cont) {
+        proc->epid_local = creator->epid_local;
+    } else {
+        proc->epid_local = assign_epid_local();
+        if (proc->epid_local == 0) {
+            spin_unlock(&vms_proc_hash_lock);
+            vms_bg_release_all(proc);
+            put_pid(proc->pid_ref);
+            kmem_cache_free(vms_proc_cache, proc);
+            return SS__INSFMEM;
+        }
     }
     proc->job_id = detached ? proc->vms_pid
                             : (creator->job_id ? creator->job_id : creator->vms_pid);

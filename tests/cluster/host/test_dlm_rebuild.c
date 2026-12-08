@@ -119,6 +119,12 @@ static void proc_init(struct vms_proc *p, uint32_t pid)
 	exec_lock_init(&p->lock_list_lock);
 	exec_list_head_init(&p->locks);
 	p->vms_pid = pid;
+	/* The engine COMPOSEs the wire cell at body[20:24] from the process's
+	 * local half and the node's live CSID slot (rd vms-97c9). These fixtures
+	 * play real VAX nodes whose EPID's slot IS the CSID low word the scene
+	 * assigns (engine_up pairs CSID_VAX3 with 0x20600216 etc.), so the half
+	 * that composes back to the record's real PID is its low word. */
+	p->epid_local = pid & 0xffffu;
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);
 		exec_list_head_init(&p->ast[i].pending);

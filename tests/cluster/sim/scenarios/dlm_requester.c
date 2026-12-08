@@ -67,7 +67,7 @@
 #define SIM_OVMX 3u
 
 static const vms_csid_t g_csid[SIM_N] = {
-	0x00010001u, 0x00010002u, 0x00010003u, 0x00010004u
+	0x00010001u, 0x00010002u, 0x00010000u, 0x00010003u
 };
 static const uint8_t g_weight[SIM_N] = { 1u, 3u, 0u, 2u };
 static const char *g_name[SIM_N] = { "VAXA", "VAXB", "VAXC", "OVMXS" };
@@ -75,7 +75,14 @@ static const char *g_name[SIM_N] = { "VAXA", "VAXB", "VAXC", "OVMXS" };
 /* THE EXECUTIVE'S OWN CSID. vms_lock.c reads this global; it is OVMX's entry in
  * the cluster above, so the vector's "own entries read 0" rule and the engine's
  * own routing agree by construction rather than by coincidence. */
-uint32_t vms_local_csid = 0x00010004u;
+/* The renumbering keeps the four-node shape AND the census-pinned family
+ * (rd vms-97c9): OVMXS -- the only member that COMPOSES EPID cells on this
+ * wire -- takes grounded slot 3; VAXC, whose weight is 0 (no vector entries
+ * to place either way), absorbs slot 0, whose low word the club machinery
+ * treats as special. VAXA/VAXB keep slots 1..2, so the ascending-slot vector
+ * run layout and the weight total (1+3+0+2 = six entries, Davis p. 6-32) are
+ * exactly what the legs assert. */
+uint32_t vms_local_csid = 0x00010003u;
 
 struct simsys {
 	struct vms_cluster cl;
@@ -552,8 +559,14 @@ static void proc_init(struct vms_proc *p)
 	 * never made, so the harness gives each one its own. */
 	{
 		static uint32_t next_vms_pid = 0x10000001u;
+		static uint32_t next_epid_half = 0x0202u;
 
 		p->vms_pid = next_vms_pid++;
+		/* The local half of the cluster-visible EPID (rd vms-97c9): the
+		 * engine composes body[20:24] from this and the node's live CSID
+		 * slot; without it the cell is the codec's zero refusal and the
+		 * node's requests never reach the wire. */
+		p->epid_local = next_epid_half++;
 	}
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);

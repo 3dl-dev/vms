@@ -77,6 +77,7 @@
 #include "vms_dlm_dir.h"
 #include "vms_dlm_ldwv.h"
 #include "vms_dlm_scs_fsm.h"
+#include "vms_dlm_epid.h"   /* the EPID compose -- body[20:24] assertions (rd vms-97c9) */
 #include "vms_dlm_rm_fsm.h"   /* rd vms-33a: the holder's half, end to end */
 #include "vms_dlm_adopt.h"
 #include "vms_cluster.h"
@@ -95,7 +96,7 @@
 #include <unistd.h>
 
 /* The executive globals vms_lock.c reads, and the AST hook it calls. */
-uint32_t vms_local_csid = 0x00010004u;
+uint32_t vms_local_csid = 0x00010003u;
 
 void vms_ast_notify_arrival(struct vms_proc *proc)
 {
@@ -103,9 +104,16 @@ void vms_ast_notify_arrival(struct vms_proc *proc)
 }
 
 /* The two systems. OVMX is CSV slot 4, the VAX slot 2 -- the lab's shape. */
-#define CSID_OVMX  0x00010004u
-#define CSID_VAX   0x00010002u
-#define CSID_VAX2  0x00010003u
+/* The whole member set shifts DOWN one slot (VAX 2->1, VAX2 3->2, OVMX 4->3,
+ * rd vms-97c9): the LDW vector's index order is ascending (CSID & 0xffff) --
+ * the CSV slot order (vms_dlm_ldwv.h) -- so the RELATIVE run layout and the
+ * weight total are unchanged and the capture-format vector agreements still
+ * hold, while OVMX's slot lands inside the census-pinned 0..3 family the EPID
+ * compose requires (an out-of-family slot composes NO cell -- honest refusal,
+ * never an invented identity). */
+#define CSID_OVMX  0x00010003u
+#define CSID_VAX   0x00010001u
+#define CSID_VAX2  0x00010002u
 
 /* The VAX's own handles for its locks. They are ITS values; this executive
  * only ever echoes them back where the protocol says the requester's handle
@@ -163,14 +171,20 @@ static void proc_init(struct vms_proc *p)
 	exec_lock_init(&p->mode_lock);
 	exec_lock_init(&p->lock_list_lock);
 	exec_list_head_init(&p->locks);
-	/* Every PCB the executive makes carries a process id, and the lock
-	 * manager puts it at body[20:24] of a cross-node request that has no
-	 * master handle yet (rd vms-c55). A PCB with none is one the executive
-	 * never made, so the harness gives each one its own. */
+	/* Every PCB the executive makes carries the local half of its
+	 * cluster-visible EPID, and the lock manager COMPOSEs the census-pinned
+	 * cell at body[20:24] of a cross-node request that has no master handle
+	 * yet from that half and this node's live CSID slot (rd vms-97c9; the
+	 * vms-c55 read this replaced put vms_pid there). A PCB with none is one
+	 * the executive never made, so the harness gives each one its own --
+	 * inside the census range, or the composed cell is the codec's zero
+	 * refusal and these frames never reach the wire. */
 	{
 		static uint32_t next_vms_pid = 0x10000001u;
+		static uint32_t next_epid_half = 0x0202u;
 
 		p->vms_pid = next_vms_pid++;
+		p->epid_local = next_epid_half++;
 	}
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);
@@ -2510,8 +2524,9 @@ static void the_holder_hands_its_lock_to_the_new_master(void)
 	ct_check(rec[8] == 0x02 && rec[9] == 0x12, "  an op-0x12");
 	ct_check_eq_u32(rd32le(rec + 24), lkid,
 			"  body[24:28]: THIS node's own lock id, off the LKB");
-	ct_check_eq_u32(rd32le(rec + 20), app.vms_pid,
-			"  body[20:24]: the owning process's PID, off its PCB");
+	ct_check_eq_u32(rd32le(rec + 20),
+			vms_epid_compose(vms_local_csid & 0xffffu, app.epid_local),
+			"  body[20:24]: the owning process's EPID, composed off its PCB + the live slot");
 	ct_check(rec[30] == LCK_K_CRMODE && rec[31] == LCK_K_CRMODE,
 		 "  body[30:32]: held at CR, off the LKB");
 	ct_check(rd32le(rec + 36) == 0u && rd32le(rec + 40) == 0u,

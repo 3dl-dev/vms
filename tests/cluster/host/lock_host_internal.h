@@ -156,10 +156,15 @@ struct vms_proc {
 	exec_lock_t          lock_list_lock;
 
 	uint64_t             cur_privs;     /* SYSLCK for an LCK$M_SYSTEM $ENQ (vms-768) */
-	/* The executive's own process id. The lock manager reads it to fill
-	 * body[20:24] on a cross-node request that has no master handle yet
-	 * (rd vms-c55, dlm_proxy_fill_post). */
+	/* The executive's own process id. (rd vms-c55 had the lock manager
+	 * read this for body[20:24]; rd vms-97c9 changed the wire cell to the
+	 * composed EPID below -- vms_pid stays for the substrate-local uses.) */
 	uint32_t             vms_pid;
+	/* The EPID's local half (rd vms-97c9), as both kernel twins carry it:
+	 * the census-pinned process portion dlm_proxy_fill_post -- and the
+	 * remaster record writer, the TWO places vms_lock.c composes
+	 * body[20:24] -- combines with the node's live CSID slot. */
+	uint32_t             epid_local;
 	/* (group << 16) | member, as the real twin spells it. The lock manager
 	 * reads the GROUP half: it qualifies every resource name a $ENQ without
 	 * LCK$M_SYSTEM creates (rd vms-b5b0). */

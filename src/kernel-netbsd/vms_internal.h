@@ -739,6 +739,13 @@ struct vms_proc {
 	 * owner from these -- informational only, not consulted by $ASSIGN's lookup). */
 	pid_t               linux_pid;
 	uint32_t            vms_pid;
+	/* The cluster-visible EPID's local half (rd vms-97c9) -- same policy
+	 * and same kernel-core allocator as the Linux twin. The DLM composes
+	 * body[20:24] from this half and the node's LIVE CSID slot; the host
+	 * pid that vms_pid tracks above is substrate-local and never travels
+	 * on the wire (that was the fidelity bug this field retires). 0 =
+	 * none: the codec then refuses the frame -- honest, never aliased. */
+	uint32_t            epid_local;
 
 	/*
 	 * Executive-resident process identity (src/kernel-core/vms_proctab.c). The

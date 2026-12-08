@@ -816,6 +816,14 @@ struct vms_proc {
                                          * threads -- see
                                          * vms_proc_find_or_err(). */
     uint32_t            vms_pid;        /* VMS-style PID */
+    /* The cluster-visible EPID's local half (rd vms-97c9): the census-pinned
+     * 16-bit process portion the DLM composes with this node's LIVE CSID
+     * slot for body[20:24] -- the wire never carries vms_pid or the Linux
+     * pid. Minted at registration by the kernel-core allocator (src/kernel-
+     * core/vms_dlm_epid.h), shared by an image-activation CONTINUE (one VMS
+     * process, one cluster-visible id), 0 = none (the codec then refuses
+     * the frame -- an un-mintable identity is honest, never aliased). */
+    uint32_t            epid_local;
 
     /*
      * Executive-resident identity. This is the whole point of the

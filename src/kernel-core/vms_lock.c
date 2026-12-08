@@ -43,6 +43,7 @@
 #include "exec_rbtree.h"      /* exec_rbtree_* / exec_rb_* (lock-ID database) */
 #include "vms_rms_lockname.h"   /* the RMS file-access lock's name + identity (rd vms-326) */
 #include "vms_f11b_ser.h"      /* the XQP per-file serialization lock (rd vms-d63) */
+#include "vms_dlm_epid.h"      /* the census-pinned EPID form + allocator policy (rd vms-97c9) */
 #include "vms_dlm_proxy.h"    /* the PROXY-LKB requester seam (FC-P4.4) */
 #include "vms_dlm_master.h"   /* the MASTER-side door + the delivery proc      */
 #include "vms_dlm_adopt.h"    /* the REMASTER ADOPTION seam (rd vms-14fd)      */
@@ -450,13 +451,23 @@ static void dlm_proxy_fill_post(const struct vms_lock_entry *lock,
     p->master_csid = lock->master_csid;   /* 0 until the cluster told us */
     p->master_lkid = lock->master_lkid;   /* 0 until the master named it */
     /*
-     * ...and WHOSE request this is (rd vms-c55). body[20:24] carries the
-     * requesting process's id until a master has named a handle, so the id is
-     * read here, off the LKB's own PCB, while the LKB still exists -- the same
-     * chokepoint every other field comes through. No process behind the lock
-     * leaves it 0 and the codec refuses the frame.
+     * ...and WHOSE request this is (rd vms-c55; the FORM is rd vms-97c9).
+     * body[20:24] carries the requesting process's cluster-visible EPID
+     * until a master has named a handle: the census-pinned composition of
+     * this node's LIVE CSID slot (vms_local_csid -- synced from the CLUB,
+     * never frozen; the slot changes wholesale across a transition, and a
+     * frozen one would put another node's process id on the wire) and the
+     * process's own local half, minted at registration by the kernel-core
+     * allocator. Read here, off the LKB's own PCB, while the LKB still
+     * exists -- the same chokepoint every other field comes through. No
+     * process behind the lock, a half outside the observed range, or a slot
+     * the census never grounded all leave it 0 -- the codec's refusal value
+     * -- and the codec refuses the frame: an inexpressible identity is
+     * refused, never aliased onto a neighbour's.
      */
-    p->req_pid     = (lock->proc != NULL) ? lock->proc->vms_pid : 0u;
+    p->req_pid     = (lock->proc != NULL)
+        ? vms_epid_compose(vms_local_csid & 0xffffu, lock->proc->epid_local)
+        : 0u;
     /*
      * ...and WHICH PARENT it hangs under (rd vms-b67a). Both halves off this
      * LKB: `parent_id` is our own handle for the parent and
@@ -5737,8 +5748,15 @@ static int dlm_handover_fill(uint32_t lkid, const struct vms_dlm_adopt_tree *t,
             out->res_mode = res->res_mode;
             out->holder_lkid = lock->lkid;
             /* The id of the process whose lock this is, off its PCB -- the
-             * same read dlm_proxy_fill_post makes for body[20:24]. */
-            out->holder_epid = (lock->proc != NULL) ? lock->proc->vms_pid : 0u;
+             * SAME EPID composition dlm_proxy_fill_post makes for
+             * body[20:24] (rd vms-97c9). The remaster records carry the
+             * holder's cluster-visible process id at the same cell, so the
+             * two writers cannot disagree about the form -- which is the
+             * point of minting once, in the executive. */
+            out->holder_epid = (lock->proc != NULL)
+                ? vms_epid_compose(vms_local_csid & 0xffffu,
+                                   lock->proc->epid_local)
+                : 0u;
             out->parent_lkid = lock->parent_id;
             out->parent_master_lkid = lock->parent_id != 0u ? parent_handle : 0u;
             /* rd vms-0db: the queue the LKB is on, its flags, and the

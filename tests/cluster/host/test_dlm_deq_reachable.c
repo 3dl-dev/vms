@@ -434,14 +434,21 @@ static void proc_init(struct vms_proc *p)
 	exec_lock_init(&p->mode_lock);
 	exec_lock_init(&p->lock_list_lock);
 	exec_list_head_init(&p->locks);
-	/* Every PCB the executive makes carries a process id, and the lock
-	 * manager puts it at body[20:24] of a cross-node request that has no
-	 * master handle yet (rd vms-c55). A PCB with none is one the executive
-	 * never made, so the harness gives each one its own. */
+	/* Every PCB the executive makes carries the local half of its
+	 * cluster-visible EPID, and the lock manager COMPOSES the census-
+	 * pinned cell at body[20:24] of a cross-node request that has no
+	 * master handle yet from that half and this node's live CSID slot
+	 * (rd vms-97c9; the vms-c55 read this replaced put vms_pid there).
+	 * A PCB with none is one the executive never made, so the harness
+	 * gives each one its own -- inside the census range, or the composed
+	 * cell would be the codec's zero refusal and these frames would never
+	 * reach the wire this suite's checks observe. */
 	{
 		static uint32_t next_vms_pid = 0x10000001u;
+		static uint32_t next_epid_half = 0x0202u;
 
 		p->vms_pid = next_vms_pid++;
+		p->epid_local = next_epid_half++;
 	}
 	for (i = 0; i < 4; i++) {
 		exec_lock_init(&p->ast[i].lock);

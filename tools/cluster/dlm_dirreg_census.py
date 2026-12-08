@@ -239,10 +239,10 @@ CORPUS = {
     # 2 receivers, 83 same-slot pairs (all residue-unchanged), 1 non-zero UIC.
     # rd vms-0db's arm-B departure adds 1 capture, 254 records, 2 senders,
     # 2 receivers and 244 same-slot pairs, every one residue-unchanged.
-    'captures': 27, 'records': 17346, 'senders': 21, 'receivers': 22,
-    'receivers_ovmx': 6, 'slot_pairs': 16917,
-    'slot_pairs_residue_unchanged': 16658, 'moved_after_other_use': 141,
-    'moved_no_visible_use': 118, 'group_nonzero': 64,
+    'captures': 28, 'records': 17828, 'senders': 22, 'receivers': 22,
+    'receivers_ovmx': 6, 'slot_pairs': 17378,
+    'slot_pairs_residue_unchanged': 17119, 'moved_after_other_use': 141,
+    'moved_no_visible_use': 118, 'group_nonzero': 66,
 }
 
 

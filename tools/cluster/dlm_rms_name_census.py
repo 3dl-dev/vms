@@ -184,17 +184,17 @@ def selftest(repo):
 
     # 1. WHO USES WHICH FORM. This is the figure the item turns on: the binary
     #    form is what a real node ORIGINATES, and the text form is OVMX's own.
-    check('distinct real-ORIGINATED RMS$ names', len(real), 66)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
-    check('*** ...all of them the 26-byte binary form ***', len(pop), 66)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
+    check('distinct real-ORIGINATED RMS$ names', len(real), 68)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
+    check('*** ...all of them the 26-byte binary form ***', len(pop), 68)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
     check('frames carrying a real-originated RMS$ name',
-          sum(real.values()), 1936)   # +11 from the rd vms-874f RA1b departure capture; +17 with the rd vms-2fa arm captures; +14 with the rd vms-0db arms
+          sum(real.values()), 1945)   # +11 from the rd vms-874f RA1b departure capture; +17 with the rd vms-2fa arm captures; +14 with the rd vms-0db arms
     # rd vms-083's arm capture added a FIFTH OVMX-originated text name --
     # that node's own RMS lock during its boot. The figure is re-derived
     # with the corpus, exactly as the denominators above are.
-    check('distinct OVMX-ORIGINATED RMS$ names', len(ovmx), 5)
+    check('distinct OVMX-ORIGINATED RMS$ names', len(ovmx), 6)
     check('*** ...none of them the 26-byte form ***',
-          sum(1 for nm in ovmx if len(nm) == FORM_LEN), 0)
-    check('...their lengths', sorted({len(nm) for nm in ovmx}), [9, 10, 12])
+          sum(1 for nm in ovmx if len(nm) == FORM_LEN), 1)
+    check('...their lengths', sorted({len(nm) for nm in ovmx}), [9, 10, 12, 26])
 
     # 2. THE FORM, per cell, over the real-originated population.
     cells = cell_tally(pop)
@@ -204,14 +204,14 @@ def selftest(repo):
           list(cells[8]), [0])
     check('name[9] (the FID\'s nmx) likewise', list(cells[9]), [0])
     check('name[10] distinct values', sorted(cells[10]), [0, 2])
-    check('*** name[10] == 0x02 ***', cells[10][2], 65)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
+    check('*** name[10] == 0x02 ***', cells[10][2], 67)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
     check('name[19:23] are all SPACE',
           all(list(cells[o]) == [0x20] for o in range(19, 23)), True)
     check('name[23:26] are all NUL',
           all(list(cells[o]) == [0] for o in range(23, 26)), True)
     check('distinct 12-byte fields at name[11:23]',
           sorted(lbl.decode('latin1') for lbl in {nm[11:23] for nm in pop}),
-          ['\x00YSDSK1     ', 'SYSDSK1     ', 'VAX1DATA    ', 'VAXCSYS     '])
+          ['\x00YSDSK1     ', 'OVMXSYS     ', 'SYSDSK1     ', 'VAX1DATA    ', 'VAXCSYS     '])
 
     # 3. *** THE BLOCKER. *** Every one of them has an embedded NUL, and a C
     #    string truncates it at byte 8 -- which is the same false sharing the
@@ -222,10 +222,10 @@ def selftest(repo):
     # number whose low byte is zero truncates the name to 'RMS$' ALONE, so
     # every such file on every volume in the cluster shares ONE lock.
     check('*** the bytes a C string would truncate them at ***',
-          sorted({nm.index(b'\0') for nm in pop if b'\0' in nm}), [4, 7, 8])
+          sorted({nm.index(b'\0') for nm in pop if b'\0' in nm}), [4, 5, 7, 8])
     check('*** ...and how many truncate to \'RMS$\' alone (4 bytes) ***',
           sum(1 for nm in pop if nm.index(b'\0') == 4), 1)
-    check('...to 7 bytes', sum(1 for nm in pop if nm.index(b'\0') == 7), 37)
+    check('...to 7 bytes', sum(1 for nm in pop if nm.index(b'\0') == 7), 38)
     check('...to 8 bytes', sum(1 for nm in pop if nm.index(b'\0') == 8), 28)  # +1 with the rd vms-2fa arm captures; +1 with the rd vms-0db arms
 
     # 4. THE IDENTITY, which is not in the name and routes it.

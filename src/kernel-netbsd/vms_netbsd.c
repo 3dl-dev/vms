@@ -76,6 +76,9 @@
 #include "vms_tt.h"           /* the terminal class driver $QIO surface (rd vms-f8c) */
 #include "vms_dlm_epid.h"     /* the cluster-visible EPID's local half + policy (rd vms-97c9) */
 
+/* rd vms-bbde: the shared kernel-core dispatch (vms_proctab.c). */
+extern long vms_core_dispatch(struct vms_proc *, unsigned long cmd, unsigned long arg);
+
 /* ================================================================
  * The executive process table -- ONE table, shared by every facility (rd
  * vms-ca7). The Linux vms.ko defines vms_proc_hash + vms_proc_hash_lock in its
@@ -1611,56 +1614,7 @@ vms_ioctl(dev_t self __unused, u_long cmd, void *data, int flag __unused,
 		if (proc == NULL && cmd != VMS_IOCTL_ESTABLISH_SYSTEM)
 			return ESRCH;
 
-		switch (cmd) {
-		case VMS_IOCTL_SETPRN:
-			r = vms_ioctl_setprn(proc, (unsigned long)uarg);            break;
-		case VMS_IOCTL_GETJPI:
-			r = vms_ioctl_getjpi(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_PROCSCAN:
-			r = vms_ioctl_procscan(proc, (unsigned long)uarg);         break;
-		case VMS_IOCTL_SETIDENT:
-			r = vms_ioctl_setident(proc, (unsigned long)uarg);         break;
-		case VMS_IOCTL_ESTABLISH_SYSTEM:
-			r = vms_ioctl_establish_system(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_HIBER:
-			r = vms_ioctl_hiber(proc, (unsigned long)uarg);            break;
-		case VMS_IOCTL_WAKE:
-			r = vms_ioctl_wake(proc, (unsigned long)uarg);             break;
-		/* $EXIT/$STATUS + CLI invocation context (vms-f60d) */
-		case VMS_IOCTL_SETEXIT:
-			r = vms_ioctl_setexit(proc, (unsigned long)uarg);          break;
-		case VMS_IOCTL_GETEXIT:
-			r = vms_ioctl_getexit(proc, (unsigned long)uarg);          break;
-		case VMS_IOCTL_SETCLI:
-			r = vms_ioctl_setcli(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_GETCLI:
-			r = vms_ioctl_getcli(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_DFPROT:
-			r = vms_ioctl_dfprot(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_DDIR:
-			r = vms_ioctl_ddir(proc, (unsigned long)uarg);             break;
-		case VMS_IOCTL_PPROP:
-			r = vms_ioctl_pprop(proc, (unsigned long)uarg);            break;
-		case VMS_IOCTL_LGI:
-			r = vms_ioctl_lgi(proc, (unsigned long)uarg);              break;
-		case VMS_IOCTL_RIGHTS:
-			r = vms_ioctl_rights(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_PRI:
-			r = vms_ioctl_pri(proc, (unsigned long)uarg);              break;
-		case VMS_IOCTL_BRKAUTH:
-			r = vms_ioctl_brkauth(proc, (unsigned long)uarg);          break;
-		case VMS_IOCTL_PROCCTL:   /* rd vms-8e9 */
-			r = vms_ioctl_procctl(proc, (unsigned long)uarg);          break;
-		case VMS_IOCTL_CREPRC_PCB:   /* rd vms-c43 */
-			r = vms_ioctl_creprc_pcb(proc, (unsigned long)uarg);       break;
-		case VMS_IOCTL_PQL_LOAD:     /* rd vms-89dd8 */
-			r = vms_ioctl_pql_load(proc, (unsigned long)uarg);         break;
-		/* /NOWAIT subprocess-exit completion arm (vms-e9a B1) */
-		case VMS_IOCTL_SPAWN_NOTIFY:
-			r = vms_ioctl_spawn_notify(proc, (unsigned long)uarg);     break;
-		default:
-			return ENOTTY;   /* unreachable */
-		}
+		r = vms_core_dispatch(proc, cmd, (unsigned long)uarg);
 		return vms_facility_errno(r);
 
 	/*
@@ -1742,43 +1696,7 @@ vms_ioctl(dev_t self __unused, u_long cmd, void *data, int flag __unused,
 		if (proc == NULL)
 			return ESRCH;
 
-		switch (cmd) {
-		case VMS_IOCTL_ENQ:
-			r = vms_ioctl_enq(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_DEQ:
-			r = vms_ioctl_deq(proc, (unsigned long)uarg);           break;
-		case VMS_IOCTL_CONVERT:
-			r = vms_ioctl_convert(proc, (unsigned long)uarg);       break;
-		case VMS_IOCTL_GETLKI:
-			r = vms_ioctl_getlki(proc, (unsigned long)uarg);        break;
-		case VMS_IOCTL_GET_RESMASTER:
-			r = vms_ioctl_get_resmaster(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_DLM_MEMBER_DEPART:
-			r = vms_ioctl_dlm_member_depart(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_DLM_GET_GRANTED:
-			r = vms_ioctl_dlm_get_granted(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_DLM_ENUM_WAITS:
-			r = vms_ioctl_dlm_enum_waits(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_DLM_ENUM_STANDING:
-			r = vms_ioctl_dlm_enum_standing(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_DLM_XNODE:
-			r = vms_ioctl_dlm_xnode(proc, (unsigned long)uarg);      break;
-		case VMS_IOCTL_CLUSTER_MEMBER_GET:
-			r = vms_ioctl_cluster_member_get(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_CLUSTER_SETCLUEVT:
-			r = vms_ioctl_cluster_setcluevt(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_CLUSTER_GETSYI:
-			r = vms_ioctl_cluster_getsyi(proc, (unsigned long)uarg); break;
-		case VMS_IOCTL_SYSGEN_LOAD:
-			r = vms_ioctl_sysgen_load(proc, (unsigned long)uarg);   break;
-		case VMS_IOCTL_CLUSTER_START:
-			r = vms_ioctl_cluster_start(proc, (unsigned long)uarg); break;
-		/* rd vms-abd: the clean DEPARTURE, CLUSTER_START's twin. */
-		case VMS_IOCTL_CLUSTER_STOP:
-			r = vms_ioctl_cluster_stop(proc, (unsigned long)uarg); break;
-		default:
-			return ENOTTY;   /* unreachable */
-		}
+		r = vms_core_dispatch(proc, cmd, (unsigned long)uarg);
 		return vms_facility_errno(r);
 
 	/*

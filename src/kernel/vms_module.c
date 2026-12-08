@@ -1948,68 +1948,68 @@ static long vms_dev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg
 
     /* Lock manager (3d) */
     case VMS_IOCTL_ENQ:
-        return vms_ioctl_enq(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_DEQ:
-        return vms_ioctl_deq(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_CONVERT:
-        return vms_ioctl_convert(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_GETLKI:
-        return vms_ioctl_getlki(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* DLM resource-directory + mastering readback (vms-ci.5 DB) */
     case VMS_IOCTL_GET_RESMASTER:
-        return vms_ioctl_get_resmaster(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* DLM graceful member departure -> shrink live membership + re-resolve the
      * directory over the survivors (vms-2bf, DLM rung H10a). */
     case VMS_IOCTL_DLM_MEMBER_DEPART:
-        return vms_ioctl_dlm_member_depart(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* DLM granted-lock readback -> value-verify a rebuilt cross-node lock
      * (vms-dca9, DLM rung H10b). */
     case VMS_IOCTL_DLM_GET_GRANTED:
-        return vms_ioctl_dlm_get_granted(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* DLM pending-wait enumeration -> HOME authority for distributed deadlock
      * search (rd vms-ec75, DLM rung H11). */
     case VMS_IOCTL_DLM_ENUM_WAITS:
-        return vms_ioctl_dlm_enum_waits(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_DLM_ENUM_STANDING:
-        return vms_ioctl_dlm_enum_standing(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* SHOW CLUSTER's read (vms-551), projecting the connection manager's own
      * CLUB/CSB table since FC-P3.9. There is no SET/CLEAR: the userspace
      * daemon that populated a mirror through them is retired, and so are
      * they. */
     case VMS_IOCTL_CLUSTER_MEMBER_GET:
-        return vms_ioctl_cluster_member_get(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* CLUSTER_DIAG_PORT/_CONN/_CSB dispatch earlier now, before the
      * registered-process gate above (E47) -- their case labels are gone
      * from here so there is exactly one dispatch point per ioctl, never
      * two that could drift. */
     case VMS_IOCTL_CLUSTER_SETCLUEVT:
-        return vms_ioctl_cluster_setcluevt(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* $GETSYI's cluster item codes, from the CLUB (FC-P3.9). */
     case VMS_IOCTL_CLUSTER_GETSYI:
-        return vms_ioctl_cluster_getsyi(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* STARTUP.EXE's own case of SYSBOOT (FC-P0.10): load the cluster SYSGEN
      * parameters + CLUSTER_AUTHORIZE into vms_cluster_node()->params, once,
      * before VMS_IOCTL_CLUSTER_START (FC-P0.11). */
     case VMS_IOCTL_SYSGEN_LOAD:
-        return vms_ioctl_sysgen_load(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* STARTUP.EXE's boot path (FC-P0.11; join semantics FC-P3.9): the fork
      * thread, then vms_pe_start(), vms_scs_start() and vms_cnxman_start() --
      * against the same vms_cluster_node(), gated on VAXCLUSTER at both the
      * ovmx_init.c caller and here (each layer's own check). */
     case VMS_IOCTL_CLUSTER_START:
-        return vms_ioctl_cluster_start(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* The clean DEPARTURE (rd vms-abd): STARTUP.EXE's shutdown path issues this
      * as the exact twin of the CLUSTER_START above -- announce at the SCS layer
      * (a real DISCONNECT_REQ per open connection), then take the stack down in
      * reverse order. Process context with the fork thread still live, which is
      * what lets the departure handshake finish; see vms_ioctl.h. */
     case VMS_IOCTL_CLUSTER_STOP:
-        return vms_ioctl_cluster_stop(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     /* DLM cross-node lock-request dispatch (vms-94c, DLM epic vms-7fa rung 1):
      * a decoded remote DLM message reaches the cross-node handler, which
      * returns SS$_UNSUPPORTED (rung 1 transport; no fake grant). */
     case VMS_IOCTL_DLM_XNODE:
-        return vms_ioctl_dlm_xnode(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
 
     /* Device table (executive-resident I/O database) */
     case VMS_IOCTL_ASSIGN:
@@ -2070,54 +2070,54 @@ static long vms_dev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg
 
     /* Process table (executive-resident PCB directory) */
     case VMS_IOCTL_SETPRN:
-        return vms_ioctl_setprn(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_GETJPI:
-        return vms_ioctl_getjpi(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_PROCSCAN:
-        return vms_ioctl_procscan(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_SETIDENT:
-        return vms_ioctl_setident(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
 
     /* Hibernate / wake, executive-resident + AST-interruptible (vms-feb) */
     case VMS_IOCTL_HIBER:
-        return vms_ioctl_hiber(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_WAKE:
-        return vms_ioctl_wake(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
 
     /* $EXIT/$STATUS + CLI invocation context (vms-f60d) -- the executive
      * half of IMGACT's VMS-standard image return path (ovmx_activation.h) */
     case VMS_IOCTL_SETEXIT:
-        return vms_ioctl_setexit(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_GETEXIT:
-        return vms_ioctl_getexit(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_SETCLI:
-        return vms_ioctl_setcli(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_GETCLI:
-        return vms_ioctl_getcli(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_DFPROT:
-        return vms_ioctl_dfprot(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_DDIR:
-        return vms_ioctl_ddir(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_PPROP:
-        return vms_ioctl_pprop(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_LGI:
-        return vms_ioctl_lgi(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_RIGHTS:
-        return vms_ioctl_rights(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_PRI:
-        return vms_ioctl_pri(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_BRKAUTH:
-        return vms_ioctl_brkauth(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_PROCCTL:           /* rd vms-8e9 */
-        return vms_ioctl_procctl(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_CREPRC_PCB:        /* rd vms-c43 */
-        return vms_ioctl_creprc_pcb(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
     case VMS_IOCTL_PQL_LOAD:          /* rd vms-89dd8 */
-        return vms_ioctl_pql_load(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
 
     /* /NOWAIT subprocess-exit completion arm (vms-e9a B1, LIB$SPAWN efn/astadr) */
     case VMS_IOCTL_SPAWN_NOTIFY:
-        return vms_ioctl_spawn_notify(proc, arg);
+        return vms_core_dispatch(proc, cmd, arg);
 
     /* Logical name tables (executive-resident LNM$SYSTEM, vms-d37) */
     case VMS_IOCTL_LNM_DEFINE:
@@ -2438,6 +2438,7 @@ static void vms_exit_hook_exit(void)
  * ================================================================ */
 #include <linux/binfmts.h>
 #include <linux/task_work.h>
+
 
 static void vms_image_activated(const struct inode *img)
 {

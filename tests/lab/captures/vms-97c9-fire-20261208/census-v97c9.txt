@@ -1,0 +1,16 @@
+op 0x01  lock-id           3
+op 0x01  pid-shaped      681
+op 0x01  zero              1
+op 0x03  lock-id         155
+op 0x03  pid-shaped        1
+op 0x04  lock-id         173
+op 0x04  pid-shaped        2
+op 0x04  zero            354
+op 0x05  lock-id           1
+op 0x06  lock-id           1
+op 0x07  lock-id           1
+op 0x0d  lock-id         299
+op 0x0d  zero            181
+echoed cell nonzero  body[34] = 0xf8       1
+echoed cell nonzero  body[34] = 0xf9     266
+echoed cell nonzero  body[34] = 0xfa     156

@@ -1,27 +1,39 @@
 # establish-system-not-once -- one facility negative control (tests/qemu/facility_defects.sh).
 # defect_meta: its metadata, by field ($_f). defect_apply: the mutation of $_file.
+#
+# UPDATED for rd vms-5df4: the facility's authorization is now TWO invariants --
+# the caller SHAPE (a caller with a PCB is refused; only the creatorless boot
+# task arrives with proc == NULL) AND the once-per-boot flag. The two MASK each
+# other by design (defense in depth): disabling either alone still refuses the
+# second call through the other, so no single-invariant mutation is observable
+# from userspace -- this control therefore mutates BOTH guards, which is exactly
+# the mutation the suite can see (test_syssvc_establish_once's second call then
+# succeeds and stamps the caller). The old substrate-credential gate
+# (exec_current_is_privileged) is gone from this path: capable()/kauth ISSUSER
+# no longer authorize anything here (epic vms-8e6; design sec 4 A2).
 
 
 defect_meta() {
-        case "$_f" in
-        facility)     echo "the SYSTEM identity is constructed once per boot, for the boot task (vms_ioctl_establish_system, kernel-core/vms_proctab.c, rd vms-a2c) -- every later process gets its identity from its creator";;
-        targets)      echo "kernel-core/vms_proctab.c";;
-        suites_red)   echo "test_syssvc_establish_once";;
-        blind_suites) echo "";;
-        blind_why)    echo "";;
-        isolation)    echo "isolated";;
-        why)          echo "vms_ioctl_establish_system hands the SYSTEM identity to every host-privileged caller, not just the boot task once: any later process can make itself SYSTEM instead of taking its creator's identity. Gone after apply.";;
-        require_fail) cat <<'EOT'
+	case "$_f" in
+	facility)     echo "the SYSTEM identity is constructed once per boot, for the creatorless boot task only (vms_ioctl_establish_system, kernel-core/vms_proctab.c, rd vms-a2c + vms-5df4): every process with a PCB -- every session, identity-from-creator -- is refused, and one call per boot is the second invariant";;
+	targets)      echo "kernel-core/vms_proctab.c";;
+	suites_red)   echo "test_syssvc_establish_once";;
+	blind_suites) echo "";;
+	blind_why)    echo "";;
+	isolation)    echo "isolated";;
+	why)          echo "both guards of the SYSTEM-identity facility are disabled: the caller-shape refusal (proc != NULL -> SS\$_NOPRIV) AND the once-per-boot flag -- any later process, boot task included, can then make itself SYSTEM instead of taking its creator's identity (design sec 4 A2: neither creator forges an identity; the session holds only what its creator already holds). Single-guard mutations are masked by design (defense in depth -- each alone still refuses via the other), so this control mutates both. Gone after apply.";;
+	require_fail) cat <<'EOT'
 a second ESTABLISH_SYSTEM (the boot task already made the one call) is refused SS$_NOPRIV
 EOT
-                      ;;
-        knock_on_fail) echo "";;
-        knock_on_why)  echo "";;
-        esac
+	                ;;
+	knock_on_fail) echo "";;
+	knock_on_why)  echo "";;
+	esac
 
 }
 
 defect_apply() {
-        sed -i 's|^    if (vms_system_established) {$|    if (0 \&\& vms_system_established) { /* NEGCTL establish-system-not-once */|' "$_file"
+	sed -i 's|^    if (proc != NULL) {$|    if (0 \&\& proc != NULL) { /* NEGCTL establish-system-with-pcb */|' "$_file"
+	sed -i 's|^    if (vms_system_established) {$|    if (0 \&\& vms_system_established) { /* NEGCTL establish-system-not-once */|' "$_file"
     :
 }

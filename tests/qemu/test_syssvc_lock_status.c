@@ -162,6 +162,7 @@ static void scenario_ivlockid(void)
     uint32_t st = sys$deq(0xDEADBEEF, NULL, 0, 0);
     printf("  INFO: sys$deq(0xDEADBEEF) returned status %u\n", st);
     /* negctl: kstat-ivlockid-mismapped */
+    /* negctl: dispatch-deq-misrouted */
     CHECK(st == SS$_IVLOCKID,
           "sys$deq on an unknown lock ID reports SS$_IVLOCKID (public API, real executive)");
 }

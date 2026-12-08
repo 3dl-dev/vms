@@ -1,23 +1,25 @@
 # dispatch-deq-misrouted -- one facility negative control (tests/qemu/facility_defects.sh).
 # defect_meta: its metadata, by field ($_f). defect_apply: the mutation of $_file.
 #
-# rd vms-bbde: the userspace service register's answer path for sys$deq now runs
+# rd vms-bbde: the userspace service register's answer path for sys\$deq now runs
 # through the shared kernel-core dispatch table (vms_proctab.c's vms_core_dispatch
 # routes VMS_IOCTL_DEQ), so the authenticity audit demands an injected defect in
 # THAT file for THAT proof. The mutation misroutes DEQ to a wrong constant answer --
-# sys$deq(0xDEADBEEF) then returns something other than SS$_IVLOCKID and
-# test_syssvc_lock_status.c's scenario 1 CHECK reddens.
+# sys\$deq(0xDEADBEEF) then returns something other than SS\$_IVLOCKID and
+# test_syssvc_lock_status.c's scenario 1 CHECK reddens. The sed anchor carries no
+# leading whitespace (the return line is unique in vms_proctab.c -- verified
+# grep -c == 1) so no \t-vs-spaces portability trap exists (CI self-test lesson).
 
 
 defect_meta() {
 	case "$_f" in
-	facility)     echo "the shared kernel-core dispatch (vms_core_dispatch, src/kernel-core/vms_proctab.c, rd vms-bbde) routes the executive services -- sys$deq's answer runs through its VMS_IOCTL_DEQ row to vms_ioctl_deq (src/kernel-core/vms_lock.c)";;
+	facility)     echo "the shared kernel-core dispatch (vms_core_dispatch, src/kernel-core/vms_proctab.c, rd vms-bbde) routes the executive services -- sys\$deq's answer runs through its VMS_IOCTL_DEQ row to vms_ioctl_deq (src/kernel-core/vms_lock.c)";;
 	targets)      echo "kernel-core/vms_proctab.c";;
 	suites_red)   echo "test_syssvc_lock_status";;
 	blind_suites) echo "";;
 	blind_why)    echo "";;
 	isolation)    echo "isolated";;
-	why)          echo "the dispatch's DEQ row misroutes to a constant instead of calling vms_ioctl_deq: sys$deq answers with a wrong status for every caller (the unknown-lock-ID case no longer reports SS$_IVLOCKID). The executive half of sys$deq stops answering; gone after apply.";;
+	why)          echo "the dispatch's DEQ row misroutes to a constant instead of calling vms_ioctl_deq: sys\$deq answers with a wrong status for every caller (the unknown-lock-ID case no longer reports SS\$_IVLOCKID). The executive half of sys\$deq stops answering; gone after apply.";;
 	require_fail) cat <<'EOT'
 sys$deq on an unknown lock ID reports SS$_IVLOCKID (public API, real executive)
 EOT
@@ -29,6 +31,6 @@ EOT
 }
 
 defect_apply() {
-	sed -i 's|^\t\treturn vms_ioctl_deq(proc, (unsigned long)arg);$|\t\treturn 0xFFFFFFFFu; /* NEGCTL dispatch-deq-misrouted */|' "$_file"
+	sed -i "s|return vms_ioctl_deq(proc, (unsigned long)arg);|return 0xFFFFFFFFu; /* NEGCTL dispatch-deq-misrouted */|" "$_file"
     :
 }

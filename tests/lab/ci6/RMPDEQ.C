@@ -169,9 +169,20 @@ int main(int argc, char **argv)
 
     memset(&lksb, 0, sizeof(lksb));
 
-    if (argc < 2 || !parse_spec(argv[1], &mode, name, RMPDEQ_NAME_MAX)) {
-        usage();
-        return SS$_BADPARAM;
+    /* LAB-ONLY default: OVMX's RUN/CREPRC does not yet carry a command line
+     * to the image (vms-f60d: the executive's "launched as CLI" context field
+     * is not read yet, so cliflag == 0 and decc$main derives argv[0] only --
+     * measured 2026-12-08 on OVMXF0: RUN <filespec> 5F97C1EX -> usage). Until
+     * that lands, the spec defaults to the fire-97c9 resource at EX. */
+    {
+        const char *spec = (argc >= 2) ? argv[1] : "5F97C1EX";
+        if (argc < 2)
+            printf("RMPDEQ: no spec on the command line -- using the lab "
+                   "default '%s'\n", spec);
+        if (!parse_spec(spec, &mode, name, RMPDEQ_NAME_MAX)) {
+            usage();
+            return SS$_BADPARAM;
+        }
     }
 
     printf("RMPDEQ: enqueuing '%s' at %s (the held mode is the variable)\n",

@@ -2855,3 +2855,157 @@ out:
         return -EFAULT;
     return 0;
 }
+
+/*
+ * vms_core_dispatch -- the ONE kernel-core dispatch table (rd vms-bbde,
+ * title clause: "kernel-core dispatch table service-id -> handler shared by
+ * Linux+NetBSD; per-substrate entry is a thin copy-in/dispatch/copy-out").
+ * Every row calls the existing handler unchanged: signature
+ * long vms_ioctl_X(struct vms_proc *, unsigned long), copyin INSIDE the
+ * handler, ABI (vms_ioctl.h numbers) untouched. Substrate-only families
+ * (Linux: the BG family, P0_MAP/P0_UNMAP/P1_MAP/VA; NetBSD: GETSYIMEM's substrate
+ * memory query, the L2 family, LAN_SENSE device ioctls, CREPRC_SYNC/PING) stay
+ * entry-side by design -- see docs/design-executive-process-lifecycle.md
+ * sec 5.1. The dispatch-always CLUSTER_DIAG_* handlers receive the caller's
+ * proc (they ignore it: (void)proc, vms_devtab.c) -- the ESTABLISH_SYSTEM
+ * proc==NULL admission rule lives at the entries' resolvers (rd vms-5df4).
+ * Row names are link-verified by the module build.
+ */
+extern long vms_ioctl_brkauth(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_diag_conn(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_diag_csb(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_diag_dlm(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_diag_join(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_diag_port(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_getsyi(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_member_get(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_setcluevt(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_start(struct vms_proc *, unsigned long);
+extern long vms_ioctl_cluster_stop(struct vms_proc *, unsigned long);
+extern long vms_ioctl_convert(struct vms_proc *, unsigned long);
+extern long vms_ioctl_creprc_pcb(struct vms_proc *, unsigned long);
+extern long vms_ioctl_ddir(struct vms_proc *, unsigned long);
+extern long vms_ioctl_deq(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dfprot(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dlm_enum_standing(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dlm_enum_waits(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dlm_get_granted(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dlm_member_depart(struct vms_proc *, unsigned long);
+extern long vms_ioctl_dlm_xnode(struct vms_proc *, unsigned long);
+extern long vms_ioctl_enq(struct vms_proc *, unsigned long);
+extern long vms_ioctl_establish_system(struct vms_proc *, unsigned long);
+extern long vms_ioctl_get_resmaster(struct vms_proc *, unsigned long);
+extern long vms_ioctl_getcli(struct vms_proc *, unsigned long);
+extern long vms_ioctl_getexit(struct vms_proc *, unsigned long);
+extern long vms_ioctl_getjpi(struct vms_proc *, unsigned long);
+extern long vms_ioctl_getlki(struct vms_proc *, unsigned long);
+extern long vms_ioctl_hiber(struct vms_proc *, unsigned long);
+extern long vms_ioctl_lgi(struct vms_proc *, unsigned long);
+extern long vms_ioctl_pprop(struct vms_proc *, unsigned long);
+extern long vms_ioctl_pql_load(struct vms_proc *, unsigned long);
+extern long vms_ioctl_pri(struct vms_proc *, unsigned long);
+extern long vms_ioctl_procctl(struct vms_proc *, unsigned long);
+extern long vms_ioctl_procscan(struct vms_proc *, unsigned long);
+extern long vms_ioctl_rights(struct vms_proc *, unsigned long);
+extern long vms_ioctl_setcli(struct vms_proc *, unsigned long);
+extern long vms_ioctl_setexit(struct vms_proc *, unsigned long);
+extern long vms_ioctl_setident(struct vms_proc *, unsigned long);
+extern long vms_ioctl_setprn(struct vms_proc *, unsigned long);
+extern long vms_ioctl_spawn_notify(struct vms_proc *, unsigned long);
+extern long vms_ioctl_sysgen_load(struct vms_proc *, unsigned long);
+extern long vms_ioctl_wake(struct vms_proc *, unsigned long);
+
+long vms_core_dispatch(struct vms_proc *proc, unsigned long cmd,
+			       unsigned long arg)
+{
+	switch (cmd) {
+	case VMS_IOCTL_SETPRN:
+		return vms_ioctl_setprn(proc, (unsigned long)arg);
+	case VMS_IOCTL_GETJPI:
+		return vms_ioctl_getjpi(proc, (unsigned long)arg);
+	case VMS_IOCTL_PROCSCAN:
+		return vms_ioctl_procscan(proc, (unsigned long)arg);
+	case VMS_IOCTL_SETIDENT:
+		return vms_ioctl_setident(proc, (unsigned long)arg);
+	case VMS_IOCTL_ESTABLISH_SYSTEM:
+		return vms_ioctl_establish_system(proc, (unsigned long)arg);
+	case VMS_IOCTL_HIBER:
+		return vms_ioctl_hiber(proc, (unsigned long)arg);
+	case VMS_IOCTL_WAKE:
+		return vms_ioctl_wake(proc, (unsigned long)arg);
+	case VMS_IOCTL_SETEXIT:
+		return vms_ioctl_setexit(proc, (unsigned long)arg);
+	case VMS_IOCTL_GETEXIT:
+		return vms_ioctl_getexit(proc, (unsigned long)arg);
+	case VMS_IOCTL_SETCLI:
+		return vms_ioctl_setcli(proc, (unsigned long)arg);
+	case VMS_IOCTL_GETCLI:
+		return vms_ioctl_getcli(proc, (unsigned long)arg);
+	case VMS_IOCTL_DFPROT:
+		return vms_ioctl_dfprot(proc, (unsigned long)arg);
+	case VMS_IOCTL_DDIR:
+		return vms_ioctl_ddir(proc, (unsigned long)arg);
+	case VMS_IOCTL_PPROP:
+		return vms_ioctl_pprop(proc, (unsigned long)arg);
+	case VMS_IOCTL_LGI:
+		return vms_ioctl_lgi(proc, (unsigned long)arg);
+	case VMS_IOCTL_RIGHTS:
+		return vms_ioctl_rights(proc, (unsigned long)arg);
+	case VMS_IOCTL_PRI:
+		return vms_ioctl_pri(proc, (unsigned long)arg);
+	case VMS_IOCTL_BRKAUTH:
+		return vms_ioctl_brkauth(proc, (unsigned long)arg);
+	case VMS_IOCTL_PROCCTL:
+		return vms_ioctl_procctl(proc, (unsigned long)arg);
+	case VMS_IOCTL_CREPRC_PCB:
+		return vms_ioctl_creprc_pcb(proc, (unsigned long)arg);
+	case VMS_IOCTL_PQL_LOAD:
+		return vms_ioctl_pql_load(proc, (unsigned long)arg);
+	case VMS_IOCTL_SPAWN_NOTIFY:
+		return vms_ioctl_spawn_notify(proc, (unsigned long)arg);
+	case VMS_IOCTL_ENQ:
+		return vms_ioctl_enq(proc, (unsigned long)arg);
+	case VMS_IOCTL_DEQ:
+		return vms_ioctl_deq(proc, (unsigned long)arg);
+	case VMS_IOCTL_CONVERT:
+		return vms_ioctl_convert(proc, (unsigned long)arg);
+	case VMS_IOCTL_GETLKI:
+		return vms_ioctl_getlki(proc, (unsigned long)arg);
+	case VMS_IOCTL_GET_RESMASTER:
+		return vms_ioctl_get_resmaster(proc, (unsigned long)arg);
+	case VMS_IOCTL_DLM_MEMBER_DEPART:
+		return vms_ioctl_dlm_member_depart(proc, (unsigned long)arg);
+	case VMS_IOCTL_DLM_GET_GRANTED:
+		return vms_ioctl_dlm_get_granted(proc, (unsigned long)arg);
+	case VMS_IOCTL_DLM_ENUM_WAITS:
+		return vms_ioctl_dlm_enum_waits(proc, (unsigned long)arg);
+	case VMS_IOCTL_DLM_ENUM_STANDING:
+		return vms_ioctl_dlm_enum_standing(proc, (unsigned long)arg);
+	case VMS_IOCTL_DLM_XNODE:
+		return vms_ioctl_dlm_xnode(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_MEMBER_GET:
+		return vms_ioctl_cluster_member_get(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_SETCLUEVT:
+		return vms_ioctl_cluster_setcluevt(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_GETSYI:
+		return vms_ioctl_cluster_getsyi(proc, (unsigned long)arg);
+	case VMS_IOCTL_SYSGEN_LOAD:
+		return vms_ioctl_sysgen_load(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_START:
+		return vms_ioctl_cluster_start(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_STOP:
+		return vms_ioctl_cluster_stop(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_DIAG_PORT:
+		return vms_ioctl_cluster_diag_port(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_DIAG_CONN:
+		return vms_ioctl_cluster_diag_conn(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_DIAG_CSB:
+		return vms_ioctl_cluster_diag_csb(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_DIAG_JOIN:
+		return vms_ioctl_cluster_diag_join(proc, (unsigned long)arg);
+	case VMS_IOCTL_CLUSTER_DIAG_DLM:
+		return vms_ioctl_cluster_diag_dlm(proc, (unsigned long)arg);
+	default:
+		return -1;   /* entries resolve their own families first */
+	}
+}

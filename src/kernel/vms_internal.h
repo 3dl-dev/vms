@@ -1436,6 +1436,12 @@ extern spinlock_t vms_common_ef_lock;
 
 struct vms_proc *vms_proc_find(pid_t pid);
 struct vms_proc *vms_proc_find_or_err(void);
+
+/* rd vms-bbde: the ONE kernel-core dispatch table -- service-id -> handler,
+ * shared by the Linux and NetBSD entries (src/kernel-core/vms_proctab.c).
+ * Substrate-only families stay entry-side; the resolver exceptions
+ * (ESTABLISH/CREPRC_SYNC/CLUSTER_DIAG) stay verbatim at the entries. */
+long vms_core_dispatch(struct vms_proc *proc, unsigned long cmd, unsigned long arg);
 /*
  * Register a process. Takes NO privilege argument (vms-2b8): the
  * authorized mask is derived from the task's real credentials inside,

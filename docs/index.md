@@ -38,7 +38,7 @@ guides above are the entry points for using OpenVMX.
 
 - [Architecture](architecture.md) — component layers, product/kernel split, boot sequence, data flow
 - [Product Vision](product-vision.md) — scope and the commoditization objective
-- [Contributor Guide](../AGENTS.md) — repository conventions and contributor surface (`AGENTS.md`, repo root)
+- [Contributor Guide](../CLAUDE.md) — repository conventions and contributor surface (`CLAUDE.md`, repo root)
 - **`design-*.md`** (~60 records) — per-feature design records: the executive core, Files-11 ACP, image activation, the distributed lock manager, DECnet, the native link toolchain, and more.
 - **`audit-*.md`** — targeted audits (ILP32/VAX width, message idents, executive boundary).
 - **Clean-room RE provenance** — `cluster-protocol-spec.md`, `decnet-provenance-register.md`, `draper-faithfulness-register.md`, `research-alpha-dlm-wire.md`.
